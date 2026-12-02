@@ -30,6 +30,12 @@ export function nombreProveedor(proveedor: Proveedor): string {
   return NOMBRES_PROVEEDOR[proveedor];
 }
 
+export function tituloPrioridades(cantidad: number): string {
+  if (cantidad === 0) return "No encontramos nada urgente para arreglar";
+  if (cantidad === 1) return "Lo que arreglaría ya";
+  return `Las ${cantidad} cosas que arreglaría ya`;
+}
+
 const TEXTOS: Record<string, TextoControl> = {
   "consulta.sin_datos": {
     resumen: "No pudimos revisarlo ahora. Probá de nuevo en unos minutos.",

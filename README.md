@@ -41,8 +41,12 @@ npm run chequear -- --lista dominios.txt --csv salida.csv
 2. Usá Node.js 22 o posterior. Los comandos por defecto son `npm ci` para instalar y
    `npm run build` para compilar.
 3. Definí `NEXT_PUBLIC_WHATSAPP` con el número de WhatsApp de RAON en formato internacional, solo
-   con dígitos y sin `+`, espacios ni guiones. No hacen falta secretos para esta fase.
-4. Publicá y verificá `/`, `/ejemplo`, `/api/chequeo?dominio=tu-dominio.example` y la impresión del
+   con dígitos y sin `+`, espacios ni guiones.
+4. Definí `NEXT_PUBLIC_SITIO_URL` con el origen público completo, por ejemplo
+   `https://chequeo.tusitio.uy`, para que las vistas previas usen la dirección correcta. Si no la
+   definís, la aplicación usa `VERCEL_PROJECT_PRODUCTION_URL` que provee Vercel y, fuera de Vercel,
+   `http://localhost:3000`. No hacen falta secretos para esta fase.
+5. Publicá y verificá `/`, `/ejemplo`, `/api/chequeo?dominio=tu-dominio.example` y la impresión del
    informe.
 
 La caché y los límites de pedidos viven en memoria, no en una base de datos. En Vercel se aplican

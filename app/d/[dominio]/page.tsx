@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const dominioSchema = z.string().trim().max(253);
+const dominioSchema = z.string();
 
 interface InformePageProps {
   params: Promise<{ dominio: string }>;
@@ -70,6 +70,14 @@ export default async function InformePage({
   const parametros = await params;
   const consulta = await searchParams;
   const dominioValidado = dominioSchema.safeParse(parametros.dominio);
+  let dominioDecodificado: string | null = null;
+  if (dominioValidado.success) {
+    try {
+      dominioDecodificado = decodeURIComponent(dominioValidado.data);
+    } catch {
+      dominioDecodificado = null;
+    }
+  }
   const selectorCrudo =
     typeof consulta.selector === "string" && consulta.selector !== ""
       ? consulta.selector
@@ -77,19 +85,20 @@ export default async function InformePage({
   const selectorValidado = selectorCrudo
     ? selectorSchema.safeParse(selectorCrudo)
     : undefined;
-  const normalizado = dominioValidado.success
-    ? normalizar(dominioValidado.data)
+  const normalizado = dominioDecodificado
+    ? normalizar(dominioDecodificado)
     : null;
 
-  if (!normalizado?.ok) {
+  if (!normalizado || !normalizado.ok) {
+    const error = normalizado?.error ?? {
+      codigo: "caracteres_invalidos" as const,
+      mensaje: "No pudimos reconocer ese dominio. Revisá cómo lo escribiste.",
+    };
     return (
       <>
         <Cabecera />
         <main id="contenido">
-          <EstadoError
-            codigo="caracteres_invalidos"
-            mensaje="No pudimos reconocer ese dominio. Revisá cómo lo escribiste."
-          />
+          <EstadoError codigo={error.codigo} mensaje={error.mensaje} />
         </main>
         <Pie />
       </>

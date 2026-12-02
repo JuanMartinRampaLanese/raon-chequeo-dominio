@@ -285,6 +285,15 @@ h3 {
   font-size: 1rem;
 }
 
+.formulario__fila input {
+  flex: 1 1 0;
+}
+
+.formulario__fila .boton {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .formulario input:hover,
 .selector-dkim input:hover {
   border-color: var(--tinta);
@@ -298,6 +307,34 @@ h3 {
   margin: 10px 0 0;
   color: #882e27;
   font-weight: 600;
+}
+
+.aviso-informativo {
+  display: grid;
+  max-width: 760px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 20px;
+  border: 1px solid var(--plateado);
+  border-left: 4px solid var(--accion);
+  border-radius: 8px;
+  background: var(--blanco);
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.aviso-informativo p {
+  margin-bottom: 0;
+}
+
+.aviso-informativo__titulo {
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+.aviso-informativo__titulo + p {
+  margin-top: 4px;
+  color: var(--texto-suave);
 }
 
 .nota-privacidad {
@@ -505,31 +542,28 @@ h3 {
 }
 
 .semaforo {
-  display: flex;
+  display: grid;
   width: 100%;
-  height: 42px;
   margin: 48px 0 0;
   padding: 0;
   gap: 4px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   list-style: none;
 }
 
 .semaforo__segmento {
   display: flex;
+  min-height: 42px;
   min-width: 0;
-  flex: 1;
   align-items: center;
   justify-content: center;
+  padding: 4px;
+  border-radius: 3px;
   color: var(--blanco);
+  font-size: clamp(0.65rem, 1.05vw, 0.82rem);
   font-weight: 700;
-}
-
-.semaforo__segmento:first-child {
-  border-radius: 6px 0 0 6px;
-}
-
-.semaforo__segmento:last-child {
-  border-radius: 0 6px 6px 0;
+  line-height: 1.15;
+  text-align: center;
 }
 
 .semaforo__segmento--bien {
@@ -975,6 +1009,15 @@ h3 {
     flex-direction: column;
   }
 
+  .aviso-informativo {
+    align-items: stretch;
+    grid-template-columns: 1fr;
+  }
+
+  .aviso-informativo .boton-secundario {
+    width: 100%;
+  }
+
   .formulario .boton,
   .selector-dkim .boton-secundario,
   .cta-revision .boton {
@@ -1028,9 +1071,13 @@ h3 {
   }
 
   .semaforo {
-    height: 38px;
     margin-top: 36px;
     gap: 3px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .semaforo__segmento {
+    min-height: 38px;
   }
 
   .informe__cuerpo {
@@ -1206,8 +1253,12 @@ h3 {
   }
 
   .semaforo {
-    height: 8mm;
     margin-top: 8mm;
+  }
+
+  .semaforo__segmento {
+    min-height: 8mm;
+    font-size: 8pt;
   }
 
   .informe__cuerpo {

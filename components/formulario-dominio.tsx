@@ -25,6 +25,7 @@ export function FormularioDominio({
           inputMode="url"
           autoComplete="off"
           spellCheck={false}
+          placeholder="tuempresa.com.uy"
           defaultValue={valorInicial}
           aria-describedby={mensaje ? "error-dominio" : undefined}
           aria-invalid={mensaje ? true : undefined}

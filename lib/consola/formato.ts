@@ -1,5 +1,5 @@
 import type { Estado, Informe } from "@/lib/modelo";
-import { nombreProveedor } from "@/lib/textos";
+import { nombreProveedor, tituloPrioridades } from "@/lib/textos";
 
 const ICONOS: Record<Estado, string> = {
   bien: "✓ Bien",
@@ -31,12 +31,14 @@ export function formatearInforme(
   if (informe.web.nota) lineas.push(`Web: ${informe.web.nota}`);
   lineas.push("");
   if (informe.prioridades.length > 0) {
-    lineas.push("Las 3 cosas que arreglaría ya:");
+    lineas.push(`${tituloPrioridades(informe.prioridades.length)}:`);
     for (const id of informe.prioridades) {
       const item = informe.hallazgos.find((hallazgo) => hallazgo.id === id);
       if (item) lineas.push(`- ${item.titulo}: ${item.resumen}`);
     }
     lineas.push("");
+  } else {
+    lineas.push(tituloPrioridades(0), "");
   }
   lineas.push("Controles:");
   for (const item of informe.hallazgos) {

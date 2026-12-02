@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
+
+import { obtenerUrlSitio } from "@/lib/sitio";
 
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://chequeo.raon.uy"),
+  metadataBase: obtenerUrlSitio(),
   title: "Chequeo de dominio y correo | RAON",
   description:
     "Revisá si la configuración pública de tu dominio ayuda a frenar mails falsos y protege tu web.",
@@ -29,9 +32,13 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Leer las cabeceras vuelve dinámico el árbol y permite que Next aplique el
+  // nonce que proxy.ts deja en la CSP a sus scripts y estilos internos.
+  await headers();
+
   return (
     <html lang="es-UY">
       <body>{children}</body>

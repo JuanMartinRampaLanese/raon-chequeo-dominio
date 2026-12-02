@@ -1,19 +1,24 @@
 import Link from "next/link";
 
-import { formatearFecha, nombreProveedor } from "@/lib/textos";
+import {
+  formatearFecha,
+  nombreProveedor,
+  tituloPrioridades,
+} from "@/lib/textos";
 import type { Estado, Hallazgo, IdControl, Informe } from "@/lib/modelo";
+import { enlaceRevisionDominio } from "@/lib/whatsapp";
 
 import { CopiarRegistro, ImprimirInforme } from "./acciones-cliente";
 import { EstadoVisible, ETIQUETAS_ESTADO } from "./icono-estado";
 
-const ABREVIATURAS: Record<IdControl, string> = {
-  spf: "S",
-  dkim: "D",
-  dmarc: "D",
-  https: "H",
-  certificado: "C",
-  encabezados: "E",
-  servidor: "V",
+export const NOMBRES_CORTOS_CONTROL: Record<IdControl, string> = {
+  spf: "SPF",
+  dkim: "DKIM",
+  dmarc: "DMARC",
+  https: "HTTPS",
+  certificado: "Certificado",
+  encabezados: "Encabezados",
+  servidor: "Versiones",
 };
 
 function fraseGeneral(informe: Informe): string {
@@ -183,12 +188,9 @@ export function InformeVista({
     (hallazgo) => hallazgo.area === "correo",
   );
   const web = informe.hallazgos.filter((hallazgo) => hallazgo.area === "web");
-  const telefono = (process.env.NEXT_PUBLIC_WHATSAPP ?? "59800000000").replace(
-    /\D/gu,
-    "",
-  );
-  const mensajeWhatsapp = encodeURIComponent(
-    `Hola, hice el chequeo de ${informe.dominio} en la web de RAON y quiero la revisión completa.`,
+  const whatsapp = enlaceRevisionDominio(
+    informe.dominioMostrado,
+    process.env.NEXT_PUBLIC_WHATSAPP,
   );
 
   return (
@@ -220,7 +222,9 @@ export function InformeVista({
                 aria-label={`${hallazgo.titulo}: ${ETIQUETAS_ESTADO[hallazgo.estado]}`}
                 title={`${hallazgo.titulo}: ${ETIQUETAS_ESTADO[hallazgo.estado]}`}
               >
-                <span aria-hidden="true">{ABREVIATURAS[hallazgo.id]}</span>
+                <span aria-hidden="true">
+                  {NOMBRES_CORTOS_CONTROL[hallazgo.id]}
+                </span>
               </li>
             ))}
           </ol>
@@ -236,7 +240,7 @@ export function InformeVista({
           <section className="prioridades">
             <div className="prioridades__encabezado">
               <p className="sobretitulo">Prioridad</p>
-              <h2>Las 3 cosas que arreglaría ya</h2>
+              <h2>{tituloPrioridades(prioridades.length)}</h2>
             </div>
             <ol>
               {prioridades.map((hallazgo, indice) => (
@@ -254,11 +258,9 @@ export function InformeVista({
             </ol>
           </section>
         ) : (
-          <section className="prioridades prioridades--vacias">
-            <p className="sobretitulo">Prioridad</p>
-            <h2>No encontramos cambios urgentes.</h2>
-            <p>Los controles revisados están bien configurados.</p>
-          </section>
+          <div className="prioridades prioridades--vacias">
+            <h2>{tituloPrioridades(0)}</h2>
+          </div>
         )}
 
         <SeccionControles
@@ -311,10 +313,7 @@ export function InformeVista({
             <h2>¿Querés que lo dejemos bien?</h2>
             <p>La revisión completa es gratis.</p>
           </div>
-          <a
-            className="boton"
-            href={`https://wa.me/${telefono}?text=${mensajeWhatsapp}`}
-          >
+          <a className="boton" href={whatsapp}>
             Pedir revisión por WhatsApp
           </a>
         </section>

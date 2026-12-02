@@ -446,13 +446,13 @@ En español, con este orden:
 - [x] Instrucciones de deploy en Vercel en el README
 
 #### Correcciones de la revisión (2026-12-02)
-- [ ] CSP con nonce y sin `X-Powered-By` (sección 13). Test que verifique que en producción `script-src` no tiene `'unsafe-inline'`
-- [ ] Tira del semáforo con nombres cortos visibles en vez de iniciales (sección 11). Hoy se lee «S D D H C E V»
-- [ ] Casilla gratuita en el inicio: aviso informativo (no en rojo como error) con el botón «Consultar por WhatsApp» (sección 6)
-- [ ] `/d/[dominio]` con un dominio inválido muestra el error específico de `normalizar` (IP, casilla gratuita con WhatsApp, terminación, etc.) en vez del genérico
-- [ ] `metadataBase` desde variables de entorno (sección 11), sumada a `.env.example` y al README
-- [ ] El mensaje de WhatsApp usa `dominioMostrado` (con tildes), no el punycode
-- [ ] `app/icon.svg` (hoy `/favicon.ico` da 404) y ejemplo en el campo del dominio: `tuempresa.com.uy`
+- [x] CSP con nonce y sin `X-Powered-By` (sección 13). Test que verifique que en producción `script-src` no tiene `'unsafe-inline'`
+- [x] Tira del semáforo con nombres cortos visibles en vez de iniciales (sección 11). Hoy se lee «S D D H C E V»
+- [x] Casilla gratuita en el inicio: aviso informativo (no en rojo como error) con el botón «Consultar por WhatsApp» (sección 6)
+- [x] `/d/[dominio]` con un dominio inválido muestra el error específico de `normalizar` (IP, casilla gratuita con WhatsApp, terminación, etc.) en vez del genérico
+- [x] `metadataBase` desde variables de entorno (sección 11), sumada a `.env.example` y al README
+- [x] El mensaje de WhatsApp usa `dominioMostrado` (con tildes), no el punycode
+- [x] `app/icon.svg` (hoy `/favicon.ico` da 404) y ejemplo en el campo del dominio: `tuempresa.com.uy`
 
 ### Fase 3 — Base de la vigilancia y pulido de portfolio
 - [ ] `compararInformes` con tests (sección 16)
@@ -491,3 +491,13 @@ En español, con este orden:
 - Hecho: agregué el servicio compartido con caché de 10 minutos y 500 entradas, límites por IP y global, cola de tres revisiones y corte a los 12 segundos; construí el inicio, la redirección normalizada, el informe por streaming, el ejemplo sin red, los errores, la API, la imagen Open Graph fija y los encabezados de seguridad. Implementé la interfaz completa con la paleta RAON y la tira del semáforo, acciones de copiar e imprimir, selector DKIM, WhatsApp y una salida A4 con todos los detalles. Sumé tests con red falsa para servicio y API, mostré `web.nota` en web y consola y documenté el deploy en Vercel. Revisé inicio, error e informe a 390 px y 1440 px, y la vista previa A4 en Brave.
 - Decisiones: los aciertos de caché se resuelven antes de contar el pedido; caché, límites y concurrencia son por instancia y el README recomienda complementar el límite en Vercel Firewall; el ejemplo usa el fixture inventado y la fecha fija de la sección 17; la web usa fuentes del sistema y una imagen social sin datos del dominio; la impresión tiene una copia exclusiva para papel de cada detalle porque los navegadores no expanden de forma confiable un `<details>` cerrado. El handler inyectable de la API vive fuera de `route.ts` para respetar los exports admitidos por Next.js.
 - Probar a mano: publicar una preview en Vercel y confirmar CSP, HSTS, `noindex`, `no-store`, la IP del proxy y el límite del firewall; configurar `NEXT_PUBLIC_WHATSAPP` y probar el enlace; revisar un dominio propio autorizado para validar el streaming y las consultas reales; probar «Copiar registro» y guardar el A4 como PDF en Chrome, Firefox y Safari; hacer una última revisión de todos los textos con una persona antes de publicar.
+
+### Fase 2 — Correcciones de revisión — 2026-12-02
+- Hecho: reemplacé la CSP fija por una política con nonce nuevo por pedido siguiendo el patrón de `raon-web`, eliminé `X-Powered-By` y sumé pruebas para la política de producción; cambié las iniciales del semáforo por los siete nombres visibles y su distribución móvil en dos filas; agregué el aviso informativo con WhatsApp para casillas gratuitas; hice que `/d/[dominio]` decodifique el segmento y muestre cada error específico de `normalizar`; configuré `metadataBase` por ambiente; usé `dominioMostrado` en WhatsApp; agregué el ícono SVG y el ejemplo `tuempresa.com.uy`. Documenté las variables y cubrí las correcciones con tests sin red. Revisé el build de producción a 1440 px y 390 px, sin desborde horizontal ni errores de consola.
+- Decisiones: en producción tanto `script-src` como `style-src` usan el nonce; solo el desarrollo conserva `unsafe-eval` para React y `unsafe-inline` para los estilos de recarga de Next. La prioridad de la dirección pública es `NEXT_PUBLIC_SITIO_URL`, luego `VERCEL_PROJECT_PRODUCTION_URL` y por último localhost. El error de casilla gratuita mantiene completo el mensaje de `normalizar`, pero usa un título breve para no convertir toda la explicación en un encabezado enorme en el celular. No adelanté trabajo de Fase 3.
+- Probar a mano: publicar una preview y confirmar que dos pedidos reciben nonces distintos, que no aparece `X-Powered-By` y que no hay violaciones CSP en la consola; configurar `NEXT_PUBLIC_SITIO_URL` y `NEXT_PUBLIC_WHATSAPP`, probar el enlace con un dominio internacionalizado y comprobar su vista previa; revisar el favicon y las pantallas en Chrome, Firefox y Safari; hacer la revisión humana final de todos los textos antes de publicar.
+
+### Fase 2 — Ajustes de presentación — 2026-12-02
+- Hecho: adapté el título de prioridades a cero, una, dos o tres acciones tanto en el informe como en la consola, con una única función compartida y tests para las cuatro cantidades; evité que «Revisar mi dominio» se parta en escritorio y dejé que el campo ceda el espacio disponible.
+- Decisiones: cuando no hay prioridades, el informe no renderiza la sección ni una lista vacía y muestra solo «No encontramos nada urgente para arreglar»; la consola muestra la misma frase antes de los controles. El formulario mantiene su disposición vertical a 390 px.
+- Probar a mano: revisar que el botón conserve una sola línea en navegadores de escritorio con zoom o texto ampliado y que a 390 px el campo y el botón sigan ocupando todo el ancho sin desborde.

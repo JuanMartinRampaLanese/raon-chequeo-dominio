@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { z } from "zod";
 
+import { AvisoCasillaGratuita } from "@/components/aviso-casilla-gratuita";
 import { Cabecera } from "@/components/cabecera";
 import { FormularioDominio } from "@/components/formulario-dominio";
 import { Pie } from "@/components/pie";
@@ -32,6 +33,7 @@ export default async function Inicio({ searchParams }: InicioProps) {
   const consulta = resultado.success ? resultado.data : {};
   const codigo = consulta.error as CodigoErrorDominio | undefined;
   const mensaje = codigo ? mensajeErrorDominio(codigo) : undefined;
+  const casillaGratuita = codigo === "casilla_gratuita";
 
   return (
     <>
@@ -50,8 +52,11 @@ export default async function Inicio({ searchParams }: InicioProps) {
               </p>
               <FormularioDominio
                 valorInicial={consulta.entrada ?? ""}
-                mensaje={mensaje}
+                mensaje={casillaGratuita ? undefined : mensaje}
               />
+              {casillaGratuita && mensaje ? (
+                <AvisoCasillaGratuita mensaje={mensaje} />
+              ) : null}
               <p className="nota-privacidad">
                 Solo miramos información pública, la misma que consulta
                 cualquier servidor de correo. No guardamos lo que escribís.
