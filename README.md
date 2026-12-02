@@ -4,7 +4,7 @@ Escribí tu dominio y en segundos sabés si pueden mandar mails falsos a tu nomb
 
 [![CI](https://github.com/JuanMartinRampaLanese/raon-chequeo-dominio/actions/workflows/ci.yml/badge.svg)](https://github.com/JuanMartinRampaLanese/raon-chequeo-dominio/actions/workflows/ci.yml)
 
-> Captura del informe de ejemplo pendiente de incorporar en `docs/demo.gif`.
+![Recorrido por el chequeo: el inicio y el informe de ejemplo](docs/demo.gif)
 
 ## El problema
 
@@ -26,8 +26,8 @@ Escribí tu dominio y en segundos sabés si pueden mandar mails falsos a tu nomb
 
 ## Probalo
 
-- [Demo pública](https://chequeo.example/) · enlace de muestra pendiente de reemplazar.
-- [Informe de ejemplo](http://localhost:3000/ejemplo) · levantá el proyecto localmente para ver el informe con datos inventados.
+- [Demo pública](https://raon-chequeo-dominio.vercel.app): escribí tu dominio y mirá el informe.
+- [Informe de ejemplo](https://raon-chequeo-dominio.vercel.app/ejemplo), con datos inventados.
 
 ## Cómo funciona
 
@@ -106,7 +106,7 @@ El alcance completo está en el [roadmap de la SPEC](SPEC.md#21-fuera-de-alcance
 
 **RAON** — Juan Martín Rampa Lanese (JuanMa).
 
-Web · LinkedIn · Contacto (enlaces pendientes).
+[contacto@raon.uy](mailto:contacto@raon.uy) · [WhatsApp](https://wa.me/59891203644) · [LinkedIn](https://www.linkedin.com/in/juanmartinrampa)
 
 ## Licencia
 
