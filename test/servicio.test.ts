@@ -88,6 +88,19 @@ describe("servicio de chequeo", () => {
       codigo: "demasiados_pedidos",
       reintentarEn: 60,
     });
+
+    await expect(
+      servicio.obtenerInforme("vigilancia.example.com", {
+        ip: "203.0.113.250",
+        omitirLimitePublico: true,
+      }),
+    ).resolves.toMatchObject({ dominio: "vigilancia.example.com" });
+
+    await expect(
+      servicio.obtenerInforme("global-61.example.com", {
+        ip: "203.0.113.250",
+      }),
+    ).rejects.toMatchObject({ codigo: "demasiados_pedidos" });
   });
 
   it("mantiene como máximo tres revisiones activas y hace esperar la cuarta", async () => {

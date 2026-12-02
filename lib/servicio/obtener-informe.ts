@@ -21,6 +21,7 @@ interface EntradaCache {
 export interface OpcionesInforme {
   selector?: string;
   ip?: string;
+  omitirLimitePublico?: boolean;
 }
 
 export interface DependenciasServicio {
@@ -66,7 +67,9 @@ export class ServicioChequeo {
       };
     }
 
-    this.registrarPedido(opciones.ip ?? "desconocida", ahoraMs);
+    if (!opciones.omitirLimitePublico) {
+      this.registrarPedido(opciones.ip ?? "desconocida", ahoraMs);
+    }
     const liberar = await this.adquirirTurno();
     const inicio = this.dependencias.ahoraMs();
     const controlador = new AbortController();

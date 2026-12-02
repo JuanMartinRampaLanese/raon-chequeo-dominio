@@ -82,4 +82,34 @@ describe("GET /api/chequeo", () => {
       error: "demasiados_pedidos",
     });
   });
+
+  it.each([
+    ["Bearer clave-de-prueba", "clave-de-prueba", 200],
+    ["bearer clave-de-prueba", "clave-de-prueba", 200],
+    ["Bearer clave-de-pruebb", "clave-de-prueba", 429],
+    ["Bearer corta", "clave-de-prueba", 429],
+    ["Basic clave-de-prueba", "clave-de-prueba", 429],
+    ["Bearer clave-de-prueba, Bearer otra", "clave-de-prueba", 429],
+    ["Bearer clave-de-prueba", "", 429],
+    [null, "clave-de-prueba", 429],
+  ] as const)(
+    "aplica el límite según Authorization (%s)",
+    async (authorization, clave, estado) => {
+      const request = pedido("?dominio=empresa.example.com");
+      if (authorization) request.headers.set("authorization", authorization);
+      const respuesta = await manejarChequeo(
+        request,
+        async (_dominio, opciones) => {
+          if (!opciones.omitirLimitePublico) throw ErrorServicio.limite(37);
+          return INFORME;
+        },
+        clave,
+      );
+      expect(respuesta.status).toBe(estado);
+      expect(respuesta.headers.get("cache-control")).toBe("no-store");
+      expect(respuesta.headers.get("retry-after")).toBe(
+        estado === 429 ? "37" : null,
+      );
+    },
+  );
 });

@@ -455,10 +455,10 @@ En español, con este orden:
 - [x] `app/icon.svg` (hoy `/favicon.ico` da 404) y ejemplo en el campo del dominio: `tuempresa.com.uy`
 
 ### Fase 3 — Base de la vigilancia y pulido de portfolio
-- [ ] `compararInformes` con tests (sección 16)
-- [ ] `CHEQUEO_API_KEY` en la API, con comparación en tiempo constante y test
-- [ ] `docs/API.md` con el contrato, los códigos y el ejemplo de n8n
-- [ ] README final completo (sección 19) con los diagramas Mermaid
+- [x] `compararInformes` con tests (sección 16)
+- [x] `CHEQUEO_API_KEY` en la API, con comparación en tiempo constante y test
+- [x] `docs/API.md` con el contrato, los códigos y el ejemplo de n8n
+- [x] README final completo (sección 19) con los diagramas Mermaid
 
 ## 21. Fuera de alcance (roadmap)
 - Contraseñas filtradas del dominio (necesita un servicio pago; va en la vigilancia).
@@ -506,3 +506,8 @@ En español, con este orden:
 - Hecho: hice que `dkim.clave_corta` identifique el selector y la cantidad de bits en «Qué hacer», sin reutilizar la instrucción de activar DKIM; el detalle de `encabezados.faltan` ahora se arma solo con los encabezados ausentes y deja cada línea lista para copiar. Sumé tests para la clave de 1024 bits y para cada uno de los cinco encabezados.
 - Decisiones: la recomendación mínima de CSP para copiar es `Content-Security-Policy: frame-ancestors 'none'`; los valores ya presentes no aparecen en el detalle. No cambié estados, códigos, prioridades ni datos técnicos.
 - Probar a mano: abrir `dkim-corta.example` y un informe al que le falten algunos encabezados para revisar la redacción y confirmar que cada línea se puede copiar sin texto adicional.
+
+### Fase 3 — 2026-12-02
+- Hecho: implementé y probé `compararInformes` y la autorización opcional de la API para vigilancia. Documenté el contrato, los códigos y el ejemplo de n8n. Completé el README de portfolio con los dos diagramas Mermaid.
+- Decisiones: comparo controles por ID y devuelvo un solo cambio por control. Los cambios de estado tienen prioridad. La aparición o desaparición de un control usa `null` y se informa como `cambio`. Ignoro las transiciones con `sin_datos`. La API compara resúmenes SHA-256 de longitud fija con `timingSafeEqual`. Una credencial ausente o incorrecta usa la cuota pública. La clave válida conserva el límite de concurrencia, la caché y el tiempo máximo. La demo, la captura y los enlaces de contacto quedan como marcadores de publicación.
+- Probar a mano: en una preview privada, cargá una clave de prueba en el servidor y en la credencial de n8n. Ejecutá el nodo con un dominio propio y verificá que el Bearer válido siga funcionando con la cuota pública agotada. Probá una clave incorrecta y confirmá el `429` con `Retry-After`. Revisá en GitHub el badge y los diagramas. Completá los marcadores de publicación y revisá los textos con una persona antes de publicar.
