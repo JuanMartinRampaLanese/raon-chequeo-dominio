@@ -501,3 +501,8 @@ En español, con este orden:
 - Hecho: adapté el título de prioridades a cero, una, dos o tres acciones tanto en el informe como en la consola, con una única función compartida y tests para las cuatro cantidades; evité que «Revisar mi dominio» se parta en escritorio y dejé que el campo ceda el espacio disponible.
 - Decisiones: cuando no hay prioridades, el informe no renderiza la sección ni una lista vacía y muestra solo «No encontramos nada urgente para arreglar»; la consola muestra la misma frase antes de los controles. El formulario mantiene su disposición vertical a 390 px.
 - Probar a mano: revisar que el botón conserve una sola línea en navegadores de escritorio con zoom o texto ampliado y que a 390 px el campo y el botón sigan ocupando todo el ancho sin desborde.
+
+### Fase 2 — Ajustes de textos técnicos — 2026-12-02
+- Hecho: hice que `dkim.clave_corta` identifique el selector y la cantidad de bits en «Qué hacer», sin reutilizar la instrucción de activar DKIM; el detalle de `encabezados.faltan` ahora se arma solo con los encabezados ausentes y deja cada línea lista para copiar. Sumé tests para la clave de 1024 bits y para cada uno de los cinco encabezados.
+- Decisiones: la recomendación mínima de CSP para copiar es `Content-Security-Policy: frame-ancestors 'none'`; los valores ya presentes no aparecen en el detalle. No cambié estados, códigos, prioridades ni datos técnicos.
+- Probar a mano: abrir `dkim-corta.example` y un informe al que le falten algunos encabezados para revisar la redacción y confirmar que cada línea se puede copiar sin texto adicional.

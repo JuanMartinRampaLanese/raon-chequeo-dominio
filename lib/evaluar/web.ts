@@ -3,6 +3,14 @@ import { FIN_SOPORTE_PHP, formatearFecha } from "@/lib/textos";
 
 import { hallazgo } from "./comun";
 
+const ENCABEZADOS_PARA_COPIAR = {
+  hsts: "Strict-Transport-Security: max-age=15552000",
+  csp: "Content-Security-Policy: frame-ancestors 'none'",
+  nosniff: "X-Content-Type-Options: nosniff",
+  clickjacking: "X-Frame-Options: DENY",
+  referrer: "Referrer-Policy: no-referrer",
+} as const;
+
 function respondio(
   resultado: DatosCrudos["web"]["https"],
 ): resultado is { ok: true; valor: RespuestaWeb } {
@@ -137,10 +145,9 @@ export function evaluarEncabezados(datos: DatosCrudos): Hallazgo {
       Boolean(headers["referrer-policy"]) &&
       headers["referrer-policy"]?.toLowerCase().trim() !== "unsafe-url",
   };
-  const faltan = Object.entries(controles)
-    .filter(([, presente]) => !presente)
-    .map(([nombre]) => nombre)
-    .join(", ");
+  const nombres = Object.keys(controles) as Array<keyof typeof controles>;
+  const faltantes = nombres.filter((nombre) => !controles[nombre]);
+  const faltan = faltantes.join(", ");
   return hallazgo(
     "encabezados",
     "web",
@@ -151,8 +158,9 @@ export function evaluarEncabezados(datos: DatosCrudos): Hallazgo {
       variables: { faltan },
       ...(faltan
         ? {
-            detalle:
-              "HSTS: Strict-Transport-Security: max-age=15552000; CSP: Content-Security-Policy; nosniff: X-Content-Type-Options: nosniff; clickjacking: X-Frame-Options: DENY; referrer: Referrer-Policy: no-referrer.",
+            detalle: faltantes
+              .map((nombre) => ENCABEZADOS_PARA_COPIAR[nombre])
+              .join("\n"),
           }
         : {}),
     },

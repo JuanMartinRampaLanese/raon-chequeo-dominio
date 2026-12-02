@@ -75,7 +75,7 @@ export function evaluarDkim(
   if (fuertes) return hallazgo("dkim", "correo", "bien", "dkim.ok", base);
   if (bits.length > 0) {
     return hallazgo("dkim", "correo", "revisar", "dkim.clave_corta", base, {
-      queHacer: indicacionDkim(proveedor),
+      variables: base,
     });
   }
   if (revocadas > 0 && revocadas === encontradas.length) {

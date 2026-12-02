@@ -86,7 +86,8 @@ const TEXTOS: Record<string, TextoControl> = {
   "dkim.ok": { resumen: "Encontramos al menos una firma DKIM fuerte." },
   "dkim.clave_corta": {
     resumen: "La firma DKIM encontrada usa una clave corta.",
-    queHacer: "Generá y publicá una clave DKIM de al menos 2048 bits.",
+    queHacer:
+      "La firma {selectores} usa una clave de {bits} bits. Pedile a quien te da ese servicio que la cambie por una de 2048 bits.",
   },
   "dkim.revocada": {
     resumen: "La clave DKIM encontrada está revocada.",
