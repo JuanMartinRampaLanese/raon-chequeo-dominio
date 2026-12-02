@@ -1,0 +1,11 @@
+{
+  "dominio": "sin-correo.example",
+  "organizacional": "sin-correo.example",
+  "mx": { "ok": true, "valor": [] },
+  "txtRaiz": { "ok": true, "valor": [] },
+  "txtIncluidos": {},
+  "dmarc": { "ok": true, "valor": [] },
+  "dmarcDe": "_dmarc.sin-correo.example",
+  "dkim": {},
+  "web": { "host": null, "https": null, "http": null, "certificado": null }
+}

@@ -1,0 +1,10 @@
+{
+  "general": "riesgo",
+  "prioridades": ["dmarc", "spf"],
+  "proveedor": "ninguno",
+  "controles": {
+    "spf": { "estado": "riesgo", "codigo": "spf.ausente" },
+    "dkim": { "estado": "bien", "codigo": "dkim.no_aplica" },
+    "dmarc": { "estado": "riesgo", "codigo": "dmarc.ausente" }
+  }
+}

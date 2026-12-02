@@ -1,0 +1,10 @@
+{
+  "general": "revisar",
+  "prioridades": ["dkim"],
+  "proveedor": "otro",
+  "controles": {
+    "spf": { "estado": "bien", "codigo": "spf.ok" },
+    "dkim": { "estado": "revisar", "codigo": "dkim.clave_corta" },
+    "dmarc": { "estado": "bien", "codigo": "dmarc.ok" }
+  }
+}

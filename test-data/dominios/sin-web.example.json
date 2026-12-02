@@ -1,0 +1,19 @@
+{
+  "dominio": "sin-web.example",
+  "organizacional": "sin-web.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "mail.hosting.example" }]
+  },
+  "txtRaiz": { "ok": true, "valor": ["v=spf1 -all"] },
+  "txtIncluidos": {},
+  "dmarc": {
+    "ok": true,
+    "valor": ["v=DMARC1; p=reject; rua=mailto:dmarc@sin-web.example"]
+  },
+  "dmarcDe": "_dmarc.sin-web.example",
+  "dkim": {
+    "default": { "ok": true, "valor": ["v=DKIM1; k=ed25519; p=YWJjZA=="] }
+  },
+  "web": { "host": null, "https": null, "http": null, "certificado": null }
+}

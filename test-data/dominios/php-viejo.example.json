@@ -1,0 +1,51 @@
+{
+  "dominio": "php-viejo.example",
+  "organizacional": "php-viejo.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "mail.hosting.example" }]
+  },
+  "txtRaiz": { "ok": true, "valor": ["v=spf1 -all"] },
+  "txtIncluidos": {},
+  "dmarc": {
+    "ok": true,
+    "valor": ["v=DMARC1; p=reject; rua=mailto:dmarc@php-viejo.example"]
+  },
+  "dmarcDe": "_dmarc.php-viejo.example",
+  "dkim": {
+    "default": { "ok": true, "valor": ["v=DKIM1; k=ed25519; p=YWJjZA=="] }
+  },
+  "web": {
+    "host": "php-viejo.example",
+    "https": {
+      "ok": true,
+      "valor": {
+        "url": "https://php-viejo.example/",
+        "estado": 200,
+        "redirecciones": [],
+        "urlFinal": "https://php-viejo.example/",
+        "encabezados": { "x-powered-by": "PHP/7.4.33" }
+      }
+    },
+    "http": {
+      "ok": true,
+      "valor": {
+        "url": "http://php-viejo.example/",
+        "estado": 200,
+        "redirecciones": ["https://php-viejo.example/"],
+        "urlFinal": "https://php-viejo.example/",
+        "encabezados": {}
+      }
+    },
+    "certificado": {
+      "ok": true,
+      "valor": {
+        "valido": true,
+        "emisor": "Autoridad inventada",
+        "venceEl": "2027-03-31T15:00:00.000Z",
+        "nombres": ["php-viejo.example"],
+        "protocolo": "TLSv1.3"
+      }
+    }
+  }
+}

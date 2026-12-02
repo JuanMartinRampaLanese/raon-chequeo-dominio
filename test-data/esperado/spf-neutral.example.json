@@ -1,0 +1,10 @@
+{
+  "general": "riesgo",
+  "prioridades": ["dmarc", "spf"],
+  "proveedor": "google",
+  "controles": {
+    "spf": { "estado": "revisar", "codigo": "spf.neutral" },
+    "dkim": { "estado": "bien", "codigo": "dkim.ok" },
+    "dmarc": { "estado": "riesgo", "codigo": "dmarc.ausente" }
+  }
+}

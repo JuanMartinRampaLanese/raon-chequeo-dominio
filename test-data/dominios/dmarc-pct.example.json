@@ -1,0 +1,21 @@
+{
+  "dominio": "dmarc-pct.example",
+  "organizacional": "dmarc-pct.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "mail.hosting.example" }]
+  },
+  "txtRaiz": { "ok": true, "valor": ["v=spf1 -all"] },
+  "txtIncluidos": {},
+  "dmarc": {
+    "ok": true,
+    "valor": [
+      "v=DMARC1; p=quarantine; pct=1; rua=mailto:dmarc@dmarc-pct.example"
+    ]
+  },
+  "dmarcDe": "_dmarc.dmarc-pct.example",
+  "dkim": {
+    "default": { "ok": true, "valor": ["v=DKIM1; k=ed25519; p=YWJjZA=="] }
+  },
+  "web": { "host": null, "https": null, "http": null, "certificado": null }
+}

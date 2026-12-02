@@ -1,0 +1,10 @@
+{
+  "general": "revisar",
+  "prioridades": ["spf"],
+  "proveedor": "google",
+  "controles": {
+    "spf": { "estado": "revisar", "codigo": "spf.falta_proveedor" },
+    "dkim": { "estado": "bien", "codigo": "dkim.ok" },
+    "dmarc": { "estado": "bien", "codigo": "dmarc.ok" }
+  }
+}

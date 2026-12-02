@@ -1,0 +1,57 @@
+{
+  "dominio": "sin-redireccion.example",
+  "organizacional": "sin-redireccion.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "mail.hosting.example" }]
+  },
+  "txtRaiz": { "ok": true, "valor": ["v=spf1 -all"] },
+  "txtIncluidos": {},
+  "dmarc": {
+    "ok": true,
+    "valor": ["v=DMARC1; p=reject; rua=mailto:dmarc@sin-redireccion.example"]
+  },
+  "dmarcDe": "_dmarc.sin-redireccion.example",
+  "dkim": {
+    "default": { "ok": true, "valor": ["v=DKIM1; k=ed25519; p=YWJjZA=="] }
+  },
+  "web": {
+    "host": "sin-redireccion.example",
+    "https": {
+      "ok": true,
+      "valor": {
+        "url": "https://sin-redireccion.example/",
+        "estado": 200,
+        "redirecciones": [],
+        "urlFinal": "https://sin-redireccion.example/",
+        "encabezados": {
+          "strict-transport-security": "max-age=31536000",
+          "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+          "x-content-type-options": "nosniff",
+          "referrer-policy": "no-referrer",
+          "server": "nginx"
+        }
+      }
+    },
+    "http": {
+      "ok": true,
+      "valor": {
+        "url": "http://sin-redireccion.example/",
+        "estado": 200,
+        "redirecciones": [],
+        "urlFinal": "http://sin-redireccion.example/",
+        "encabezados": {}
+      }
+    },
+    "certificado": {
+      "ok": true,
+      "valor": {
+        "valido": true,
+        "emisor": "Autoridad inventada",
+        "venceEl": "2027-03-31T15:00:00.000Z",
+        "nombres": ["sin-redireccion.example"],
+        "protocolo": "TLSv1.3"
+      }
+    }
+  }
+}

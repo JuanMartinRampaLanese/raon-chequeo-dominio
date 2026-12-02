@@ -1,0 +1,19 @@
+{
+  "dominio": "falta-include.example",
+  "organizacional": "falta-include.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "aspmx.l.google.com" }]
+  },
+  "txtRaiz": { "ok": true, "valor": ["v=spf1 include:otro.example ~all"] },
+  "txtIncluidos": { "otro.example": { "ok": true, "valor": ["v=spf1 -all"] } },
+  "dmarc": {
+    "ok": true,
+    "valor": ["v=DMARC1; p=reject; rua=mailto:dmarc@falta-include.example"]
+  },
+  "dmarcDe": "_dmarc.falta-include.example",
+  "dkim": {
+    "google": { "ok": true, "valor": ["v=DKIM1; k=ed25519; p=YWJjZA=="] }
+  },
+  "web": { "host": null, "https": null, "http": null, "certificado": null }
+}

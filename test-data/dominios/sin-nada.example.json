@@ -1,0 +1,28 @@
+{
+  "dominio": "sin-nada.example",
+  "organizacional": "sin-nada.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "mail.hosting.example" }]
+  },
+  "txtRaiz": { "ok": true, "valor": [] },
+  "txtIncluidos": {},
+  "dmarc": { "ok": true, "valor": [] },
+  "dmarcDe": "_dmarc.sin-nada.example",
+  "dkim": { "default": { "ok": true, "valor": [] } },
+  "web": {
+    "host": "sin-nada.example",
+    "https": { "ok": false, "motivo": "error" },
+    "http": {
+      "ok": true,
+      "valor": {
+        "url": "http://sin-nada.example/",
+        "estado": 200,
+        "redirecciones": [],
+        "urlFinal": "http://sin-nada.example/",
+        "encabezados": { "server": "nginx" }
+      }
+    },
+    "certificado": null
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "general": "bien",
+  "prioridades": [],
+  "proveedor": "cloudflare",
+  "controles": {
+    "spf": { "estado": "bien", "codigo": "spf.ok" },
+    "dkim": { "estado": "bien", "codigo": "dkim.ok" },
+    "dmarc": { "estado": "bien", "codigo": "dmarc.ok" }
+  }
+}

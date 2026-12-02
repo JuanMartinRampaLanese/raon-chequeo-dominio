@@ -63,7 +63,7 @@ type Area = 'correo' | 'web';
 type IdControl =
   | 'spf' | 'dkim' | 'dmarc'
   | 'https' | 'certificado' | 'encabezados' | 'servidor';
-type Proveedor = 'google' | 'microsoft' | 'zoho' | 'cloudflare' | 'otro' | 'ninguno';
+type Proveedor = 'google' | 'microsoft' | 'zoho' | 'cloudflare' | 'otro' | 'ninguno' | 'desconocido';
 
 interface Hallazgo {
   id: IdControl;
@@ -151,16 +151,16 @@ Regla general: **«no existe» no es lo mismo que «no se pudo consultar»**. NX
 Es la única carpeta que toca la red. Expone una interfaz `Red` (resolvedor DNS, TLS y HTTP) que se inyecta: los tests usan una red falsa.
 
 `obtenerDatos(dominio, opciones, red): Promise<DatosCrudos>`:
-- **DNS:** `Resolver` de `node:dns/promises` con servidores `1.1.1.1` y `8.8.8.8`, `timeout` 3000 ms y 2 intentos. Correo y web corren **en paralelo**.
+- **DNS:** `Resolver` de `node:dns/promises` con servidores `1.1.1.1` y `8.8.8.8`, `timeout` 3000 ms y 2 intentos. Correo y web corren **en paralelo**. Cada revisión crea su propio `RedNode` (y su propio `Resolver`): así, al abortar, `resolver.cancel()` corta solo las consultas de esa revisión.
 - **MX** del dominio. MX nulo (`0 .`, RFC 7505) = no recibe correo.
 - **SPF:** TXT del dominio; por cada `include:` y `redirect=` consultar su TXT, recursivo, con detección de ciclos y **tope de 12 consultas** (alcanza para saber que se pasó de 10).
 - **DMARC:** TXT de `_dmarc.<dominio>`. Si no hay registro y el dominio es un subdominio, buscar en `_dmarc.<organizacional>` y anotarlo en `dmarcDe`.
-- **DKIM:** TXT de `<selector>._domainkey.<dominio>` para esta lista fija, primero los del proveedor detectado: `google`, `selector1`, `selector2`, `default`, `k1`, `k2`, `k3`, `mail`, `dkim`, `s1`, `s2`, `smtp`, `zoho`, `zmail`, `resend`, `mandrill`. Más el selector que escriba la persona (opcional, validado: letras, números, guiones y puntos, hasta 63). Nada de probar selectores fuera de la lista.
+- **DKIM:** TXT de `<selector>._domainkey.<dominio>` para esta lista fija, primero los del proveedor detectado: `google`, `selector1`, `selector2`, `default`, `k1`, `k2`, `k3`, `mail`, `dkim`, `s1`, `s2`, `smtp`, `zoho`, `zmail`, `resend`, `mandrill`, `cf2024-1` (Cloudflare Email Routing), `protonmail`, `protonmail2`, `protonmail3`. Para cloudflare, `cf2024-1` va primero. Más el selector que escriba la persona (opcional, validado: letras, números, guiones y puntos, hasta 63). Nada de probar selectores fuera de la lista.
 - **Web:** resolver A/AAAA del dominio; si no tiene, de `www.<dominio>`. Si ninguno tiene IP → `web.host = null` y no se conecta a nada.
   - **TLS** a `host:443` con `servername = host` y `rejectUnauthorized: false` (para poder leer el certificado aunque sea inválido): tomar `authorized`, `authorizationError`, `getPeerCertificate()`, `tls.checkServerIdentity(host, cert)` y `getProtocol()`.
-  - **HTTPS** `GET https://host/` y **HTTP** `GET http://host/`: leer estado y encabezados y **cortar la conexión sin leer el cuerpo**. Redirecciones manuales, máximo 3, solo `http:` y `https:` en los puertos 80 y 443. `User-Agent: RAON-Chequeo/1.0 (+https://raon.uy)`.
+  - **HTTPS** `GET https://host/` y **HTTP** `GET http://host/`. La IP validada se fija con la opción `lookup`, que **tiene que respetar `opciones.all`**: desde Node 20 la conexión pide `all: true` y espera `[{ address, family }]`; si se devuelve `(ip, familia)`, todos los pedidos fallan con `ERR_INVALID_IP_ADDRESS`. Leer estado y encabezados y **cortar la conexión sin leer el cuerpo**. Redirecciones manuales, máximo 3, solo `http:` y `https:` en los puertos 80 y 443. `User-Agent: RAON-Chequeo/1.0 (+https://raon.uy)`.
   - Timeout de 6 s por conexión.
-- **Tiempo máximo total:** 12 s (AbortController). Lo que no terminó queda `{ ok: false, motivo: 'timeout' }`.
+- **Tiempo máximo total:** 12 s (AbortController). Lo que no terminó queda `{ ok: false, motivo: 'timeout' }`. Vale **también para el DNS**: `obtenerDatos` envuelve cada consulta de la `Red` para que, si la señal se aborta, devuelva `timeout` sin esperarla (funciona igual con la red falsa de los tests), y `RedNode` llama a `resolver.cancel()` al abortar.
 
 ### Guardia SSRF (obligatoria en toda conexión TCP saliente)
 La herramienta se conecta a hosts que escribe un desconocido, así que nadie debe poder usarla para llegar a la red interna del servidor:
@@ -175,12 +175,12 @@ La herramienta se conecta a hosts que escribe un desconocido, así que nadie deb
 Cada evaluador es una función pura `(datos: DatosCrudos, ahora: Date) => Hallazgo`. Sin red, sin leer el reloj del sistema. Dentro de cada control se aplica **la primera regla que coincide**, en el orden escrito.
 
 ### Proveedor de correo (no es un control, va arriba del informe)
-Por el host de los MX: `aspmx.l.google.com`, `*.aspmx.l.google.com`, `smtp.google.com`, `*.googlemail.com` → `google`; `*.mail.protection.outlook.com`, `*.mx.microsoft` → `microsoft`; `*.zoho.com`, `*.zoho.eu` → `zoho`; `*.mx.cloudflare.net` → `cloudflare` (solo reenvía); otro host → `otro`; sin MX o MX nulo → `ninguno` y `recibeCorreo = false`.
+Por el host de los MX: `aspmx.l.google.com`, `*.aspmx.l.google.com`, `smtp.google.com`, `*.googlemail.com` → `google`; `*.mail.protection.outlook.com`, `*.mx.microsoft` → `microsoft`; `*.zoho.com`, `*.zoho.eu` → `zoho`; `*.mx.cloudflare.net` → `cloudflare` (solo reenvía); otro host → `otro`; sin MX o MX nulo → `ninguno` y `recibeCorreo = false`; **consulta MX fallida → `desconocido` y `recibeCorreo = true`**. Un timeout nunca permite suponer que el dominio no recibe correo: con `desconocido` no se sugiere `v=spf1 -all` ni `p=reject`, DKIM se evalúa normal y el informe dice «No pudimos consultar los servidores de correo».
 
 ### SPF
 Registro = TXT del dominio que empieza con `v=spf1` seguido de espacio o fin (sin distinguir mayúsculas). Consultas = cantidad de `include`, `a`, `mx`, `ptr`, `exists` y `redirect` en todo el árbol (RFC 7208, límite 10).
 1. Consulta fallida → `sin_datos`.
-2. No hay → `riesgo` `spf.ausente`. Sugerido según proveedor: google `v=spf1 include:_spf.google.com ~all`; microsoft `v=spf1 include:spf.protection.outlook.com -all`; cloudflare `v=spf1 include:_spf.mx.cloudflare.net ~all`; no recibe correo `v=spf1 -all`; otro o zoho: sin registro sugerido, «pedile a tu proveedor de correo el registro SPF».
+2. No hay → `riesgo` `spf.ausente`. Sugerido según proveedor: google `v=spf1 include:_spf.google.com ~all`; microsoft `v=spf1 include:spf.protection.outlook.com -all`; cloudflare `v=spf1 include:_spf.mx.cloudflare.net ~all`; no recibe correo `v=spf1 -all`; otro, zoho o desconocido: sin registro sugerido, «pedile a tu proveedor de correo el registro SPF».
 3. Más de uno → `riesgo` `spf.duplicado` («Hay dos registros SPF y eso anula los dos»).
 4. `+all` o `all` sin calificador → `riesgo` `spf.permite_todo`.
 5. Más de 10 consultas → `riesgo` `spf.demasiadas_consultas` («Los servidores de correo lo descartan»).
@@ -245,7 +245,7 @@ Solo si HTTPS responde, sobre la respuesta HTTPS final. Cinco ítems:
 - **Clickjacking:** `x-frame-options` `DENY` o `SAMEORIGIN`, o `frame-ancestors` en la CSP.
 - **Referrer:** `referrer-policy` presente y distinto de `unsafe-url`.
 
-Todos bien → `bien` `encabezados.ok`. Si falta alguno → `revisar` `encabezados.faltan`, con la lista de los que faltan y el texto exacto de cada encabezado para copiar. Si la web redirige a otro dominio (por ejemplo, a un constructor de sitios), `web.nota` lo dice y se evalúan los encabezados de ese sitio.
+Todos bien → `bien` `encabezados.ok`. Si falta alguno → `revisar` `encabezados.faltan`, con la lista de los que faltan y el texto exacto de cada encabezado para copiar. Si la web redirige a otro dominio registrable (por ejemplo, a un constructor de sitios; pasar de `dominio` a `www.dominio` no cuenta), `web.nota` lo dice y se evalúan los encabezados de ese sitio.
 `datos`: un booleano por ítem (`hsts`, `csp`, `nosniff`, `clickjacking`, `referrer`).
 
 ### Servidor (versiones visibles)
@@ -271,6 +271,7 @@ Mira `server` y `x-powered-by` de la respuesta HTTPS final (o HTTP si no hay HTT
   - microsoft: «Activá DKIM en el portal de Microsoft Defender (Correo electrónico y colaboración → Políticas y reglas → Políticas de amenazas → DKIM) y creá los dos registros CNAME que te indica.»
   - otro: «Pedile a tu proveedor de correo o de hosting que active la firma DKIM y te pase el registro para publicar.»
 - Frase del semáforo general: `riesgo` → «Hay {n} cosas para arreglar ya» (n = cantidad de `riesgo`; en singular si es 1); `revisar` → «Está bastante bien: hay {n} cosas para mejorar»; `bien` → «Está bien protegido».
+- Nombres de proveedor para mostrar (consola y web, nunca el id crudo): google «Google Workspace», microsoft «Microsoft 365», zoho «Zoho Mail», cloudflare «Cloudflare (solo reenvía el correo)», otro «Otro proveedor», ninguno «No recibe correo», desconocido «No pudimos consultarlo».
 - Fechas `dd/mm/aaaa` en `America/Montevideo`.
 - Toda la redacción de esta sección se revisa con una persona antes de publicar (anotarlo en «Probar a mano»).
 
@@ -370,6 +371,7 @@ En `test-data/`, todo inventado. Fecha de referencia: **martes 01/12/2026 12:00 
 | 19 | `sin-web.example` | correo bien; sin A ni AAAA | sin controles de web; `web.nota` |
 | 20 | `timeout.example` | todo bien salvo el DMARC, que dio timeout | dmarc `sin_datos`; general `bien` |
 | 21 | `cloudflare.example` | MX `*.mx.cloudflare.net`; SPF con `include:_spf.mx.cloudflare.net ~all` | proveedor `cloudflare`; spf `bien` |
+| 22 | `mx-timeout.example` | la consulta MX dio timeout; sin SPF; DMARC `reject` al 100 %; sin DKIM | proveedor `desconocido`; spf `riesgo` `spf.ausente` **sin** registro sugerido; dkim `revisar` `dkim.no_encontrado` (no `no_aplica`) |
 
 Tests extra (con red falsa, sin internet):
 - Límites del certificado: 21/20 días, 8/7 días, 0/−1.
@@ -380,6 +382,8 @@ Tests extra (con red falsa, sin internet):
 - Guardia SSRF: rechaza `127.0.0.1`, `10.0.0.5`, `172.16.0.1`, `192.168.1.1`, `169.254.169.254`, `100.64.0.1`, `0.0.0.0`, `::1`, `fd00::1`, `fe80::1`, `::ffff:127.0.0.1`; un host con una IP pública y una privada; una redirección a `http://127.0.0.1/`; una redirección al puerto 8080; más de 3 redirecciones.
 - Normalizar: `RAON.uy`, `https://www.raon.uy/contacto?x=1`, `contacto@raon.uy` y `raon.uy.` → `raon.uy`; `ñandú.com.uy` → punycode que empieza con `xn--` y `dominioMostrado` con la ñ; `192.168.0.1`, `localhost`, `algo.local`, `com.uy`, 254 caracteres y `juan@gmail.com` → su error.
 - Límite de pedidos y caché con reloj falso.
+- `RedNode` contra un servidor HTTP local en `127.0.0.1` (sin internet): `solicitar` con un host inventado y la IP fijada devuelve el estado y los encabezados. Si en el equipo hay `openssl`, lo mismo para `obtenerCertificado` con un certificado autofirmado generado al correr el test (nunca commitear una clave); si no hay, ese test se saltea.
+- DNS colgado: una red falsa que nunca responde y `tiempoMaximoMs: 50` → `obtenerDatos` termina enseguida y los controles quedan `sin_datos`.
 
 ## 18. Calidad
 - Tests de cada evaluador (todos los casos de la sección 17), de `normalizar`, de la guardia SSRF, de `armarInforme` (general y prioridades), de textos (una sola pasada, fechas es-UY) y del CSV (BOM, separador, tildes).
@@ -406,17 +410,26 @@ En español, con este orden:
 ## 20. Fases
 
 ### Fase 1 — Motor, consultas y consola
-- [ ] Proyecto Next.js + TypeScript strict + Tailwind + shadcn/ui + Vitest + ESLint + Prettier
-- [ ] `.gitignore`, `.env.example` (`NEXT_PUBLIC_WHATSAPP=59800000000`), `SECURITY.md`, README inicial
-- [ ] CI (lint, typecheck, test, build), gitleaks, CodeQL y Dependabot
-- [ ] `lib/dominio`: normalizar, dominio organizacional y casillas gratuitas (sección 6)
-- [ ] `lib/consultas`: interfaz `Red`, resolvedor DNS, TLS, HTTP con redirecciones manuales y guardia SSRF (sección 7)
-- [ ] `lib/evaluar`: los 7 controles y el proveedor de correo (sección 8)
-- [ ] `lib/informe`: `armarInforme`, general y prioridades (sección 9)
-- [ ] `lib/textos`: textos por código y proveedor, tabla de versiones de PHP (sección 10)
-- [ ] `test-data/` con los 21 casos y sus esperados escritos a mano
-- [ ] Tests de la sección 17
-- [ ] Consola `npm run chequear` con `--json`, `--selector`, `--archivo` y modo lista con CSV (sección 15)
+- [x] Proyecto Next.js + TypeScript strict + Tailwind + shadcn/ui + Vitest + ESLint + Prettier
+- [x] `.gitignore`, `.env.example` (`NEXT_PUBLIC_WHATSAPP=59800000000`), `SECURITY.md`, README inicial
+- [x] CI (lint, typecheck, test, build), gitleaks, CodeQL y Dependabot
+- [x] `lib/dominio`: normalizar, dominio organizacional y casillas gratuitas (sección 6)
+- [x] `lib/consultas`: interfaz `Red`, resolvedor DNS, TLS, HTTP con redirecciones manuales y guardia SSRF (sección 7)
+- [x] `lib/evaluar`: los 7 controles y el proveedor de correo (sección 8)
+- [x] `lib/informe`: `armarInforme`, general y prioridades (sección 9)
+- [x] `lib/textos`: textos por código y proveedor, tabla de versiones de PHP (sección 10)
+- [x] `test-data/` con los 21 casos y sus esperados escritos a mano
+- [x] Tests de la sección 17
+- [x] Consola `npm run chequear` con `--json`, `--selector`, `--archivo` y modo lista con CSV (sección 15)
+
+#### Correcciones de la revisión (2026-12-02)
+- [ ] `RedNode.solicitar`: la opción `lookup` respeta `opciones.all` (sección 7). Hoy todos los pedidos HTTP y HTTPS reales fallan con `ERR_INVALID_IP_ADDRESS` y la web siempre sale «sin datos». Test con servidor local (sección 17)
+- [ ] Proveedor `desconocido` cuando falla la consulta MX, con `recibeCorreo = true` (sección 8). Hoy un timeout del MX dice «no recibe correo», pone DKIM como «no aplica» y sugiere `v=spf1 -all`, que le cortaría el correo al cliente. Caso 22 `mx-timeout.example` con su esperado escrito a mano y el test de fixtures pasando de 21 a 22
+- [ ] El tiempo máximo de 12 s corta también el DNS: `RedNode` por revisión, `resolver.cancel()` al abortar y consultas envueltas en `obtenerDatos` (sección 7). Test de DNS colgado
+- [ ] Selectores DKIM `cf2024-1`, `protonmail`, `protonmail2` y `protonmail3`; `cf2024-1` primero para cloudflare (sección 7). Hoy `raon.uy` sale con DKIM «revisar» aunque tiene firma
+- [ ] `web.nota` de redirección solo si cambia el dominio registrable (sección 8)
+- [ ] SPF: detectar `all`, `?all` y `ptr` por token, no con `\b` sobre todo el registro (un include como `include:all.ejemplo.com` hoy cuenta como `all`)
+- [ ] Nombres de proveedor legibles en la consola (sección 10)
 
 ### Fase 2 — Web pública y API
 - [ ] `lib/servicio`: `obtenerInforme` con caché, límite de pedidos, máximo de revisiones simultáneas y tiempo máximo (sección 13)
@@ -453,3 +466,8 @@ En español, con este orden:
 - Decisiones: ...
 - Probar a mano: ...
 -->
+
+### Fase 1 — 2026-12-02
+- Hecho: armé el proyecto base con Next.js, TypeScript estricto, Tailwind, configuración de shadcn/ui, Vitest, ESLint y Prettier; agregué documentación y automatizaciones; implementé normalización, textos, proveedor, los siete evaluadores puros, armado del informe, red inyectable, DNS/TLS/HTTP, redirecciones manuales, guardia SSRF con IP fijada, los 21 casos `.example`, esperados manuales, consola y CSV. Los tests usan exclusivamente una red falsa.
+- Decisiones: dejé la página inicial como un stub técnico para no adelantar la Fase 2; los tipos compartidos viven en `lib/modelo.ts`; el modo archivo evita deliberadamente la normalización de `.example`; fijé un máximo de 12 consultas SPF y tres redirecciones; el build usa webpack porque Turbopack no pudo iniciar su proceso de PostCSS en el entorno aislado de desarrollo.
+- Probar a mano: ejecutar una consulta contra un dominio propio autorizado para validar DNS, TLS y HTTP reales; abrir el CSV del modo lista en Excel en español; revisar los textos con una persona; confirmar en Google y Microsoft las rutas de menú de DKIM y volver a verificar en php.net las fechas de soporte antes de publicar.

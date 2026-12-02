@@ -1,0 +1,31 @@
+{
+  "dominio": "m365.example",
+  "organizacional": "m365.example",
+  "mx": {
+    "ok": true,
+    "valor": [
+      { "prioridad": 10, "host": "m365-example.mail.protection.outlook.com" }
+    ]
+  },
+  "txtRaiz": {
+    "ok": true,
+    "valor": ["v=spf1 include:spf.protection.outlook.com -all"]
+  },
+  "txtIncluidos": {
+    "spf.protection.outlook.com": { "ok": true, "valor": ["v=spf1 -all"] }
+  },
+  "dmarc": {
+    "ok": true,
+    "valor": ["v=DMARC1; p=quarantine; sp=none; rua=mailto:dmarc@m365.example"]
+  },
+  "dmarcDe": "_dmarc.m365.example",
+  "dkim": {
+    "selector1": {
+      "ok": true,
+      "valor": [
+        "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAn3/7dtm3OQ2NLzrf+ODgHYWFEwnGzw34F+FcBqlLj+08ofznWztEVqqhhZniI8193tgQ6HPKwCWaa6iFGKxilfCHfUKT8eL9YnaK1iVkRAg3Oo5TpALjNT1JAfD/Z+bV+kSfzNn2QTZ8kEvEGT4ASBpAsggMxu5cmrv0bBrT6mGlEXMHhtfVHMMlPZgNqZcmDYprLu1Iy/VuefexEGOGghEDDKtlSfcTCJt5oZppsBkZCApc3ReUBtC7DYeBuWG0d5MCqqybaYDJfHFrFmDWQP1N4G8ZJaYyguW8sLvKYmOYGi2mYE1GDY9qI3xLuj1zTZJ2mcJ0pAulHFr0jdcnhQIDAQAB"
+      ]
+    }
+  },
+  "web": { "host": null, "https": null, "http": null, "certificado": null }
+}

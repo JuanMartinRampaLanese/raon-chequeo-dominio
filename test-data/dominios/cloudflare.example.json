@@ -1,0 +1,24 @@
+{
+  "dominio": "cloudflare.example",
+  "organizacional": "cloudflare.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "isaac.mx.cloudflare.net" }]
+  },
+  "txtRaiz": {
+    "ok": true,
+    "valor": ["v=spf1 include:_spf.mx.cloudflare.net ~all"]
+  },
+  "txtIncluidos": {
+    "_spf.mx.cloudflare.net": { "ok": true, "valor": ["v=spf1 -all"] }
+  },
+  "dmarc": {
+    "ok": true,
+    "valor": ["v=DMARC1; p=reject; rua=mailto:dmarc@cloudflare.example"]
+  },
+  "dmarcDe": "_dmarc.cloudflare.example",
+  "dkim": {
+    "default": { "ok": true, "valor": ["v=DKIM1; k=ed25519; p=YWJjZA=="] }
+  },
+  "web": { "host": null, "https": null, "http": null, "certificado": null }
+}

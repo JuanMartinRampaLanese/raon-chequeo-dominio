@@ -1,0 +1,56 @@
+{
+  "dominio": "estudio-contable.example",
+  "organizacional": "estudio-contable.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "aspmx.l.google.com" }]
+  },
+  "txtRaiz": { "ok": true, "valor": ["v=spf1 include:_spf.google.com ~all"] },
+  "txtIncluidos": {
+    "_spf.google.com": { "ok": true, "valor": ["v=spf1 -all"] }
+  },
+  "dmarc": {
+    "ok": true,
+    "valor": ["v=DMARC1; p=none; rua=mailto:dmarc@estudio-contable.example"]
+  },
+  "dmarcDe": "_dmarc.estudio-contable.example",
+  "dkim": { "google": { "ok": true, "valor": [] } },
+  "web": {
+    "host": "estudio-contable.example",
+    "https": {
+      "ok": true,
+      "valor": {
+        "url": "https://estudio-contable.example/",
+        "estado": 200,
+        "redirecciones": [],
+        "urlFinal": "https://estudio-contable.example/",
+        "encabezados": {
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "SAMEORIGIN",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "server": "nginx"
+        }
+      }
+    },
+    "http": {
+      "ok": true,
+      "valor": {
+        "url": "http://estudio-contable.example/",
+        "estado": 200,
+        "redirecciones": ["https://estudio-contable.example/"],
+        "urlFinal": "https://estudio-contable.example/",
+        "encabezados": {}
+      }
+    },
+    "certificado": {
+      "ok": true,
+      "valor": {
+        "valido": true,
+        "emisor": "Autoridad inventada",
+        "venceEl": "2026-12-16T15:00:00.000Z",
+        "nombres": ["estudio-contable.example"],
+        "protocolo": "TLSv1.3"
+      }
+    }
+  }
+}

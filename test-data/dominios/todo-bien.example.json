@@ -1,0 +1,64 @@
+{
+  "dominio": "todo-bien.example",
+  "organizacional": "todo-bien.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "aspmx.l.google.com" }]
+  },
+  "txtRaiz": { "ok": true, "valor": ["v=spf1 include:_spf.google.com ~all"] },
+  "txtIncluidos": {
+    "_spf.google.com": { "ok": true, "valor": ["v=spf1 -all"] }
+  },
+  "dmarc": {
+    "ok": true,
+    "valor": ["v=DMARC1; p=reject; rua=mailto:dmarc@todo-bien.example"]
+  },
+  "dmarcDe": "_dmarc.todo-bien.example",
+  "dkim": {
+    "google": {
+      "ok": true,
+      "valor": [
+        "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAn3/7dtm3OQ2NLzrf+ODgHYWFEwnGzw34F+FcBqlLj+08ofznWztEVqqhhZniI8193tgQ6HPKwCWaa6iFGKxilfCHfUKT8eL9YnaK1iVkRAg3Oo5TpALjNT1JAfD/Z+bV+kSfzNn2QTZ8kEvEGT4ASBpAsggMxu5cmrv0bBrT6mGlEXMHhtfVHMMlPZgNqZcmDYprLu1Iy/VuefexEGOGghEDDKtlSfcTCJt5oZppsBkZCApc3ReUBtC7DYeBuWG0d5MCqqybaYDJfHFrFmDWQP1N4G8ZJaYyguW8sLvKYmOYGi2mYE1GDY9qI3xLuj1zTZJ2mcJ0pAulHFr0jdcnhQIDAQAB"
+      ]
+    }
+  },
+  "web": {
+    "host": "todo-bien.example",
+    "https": {
+      "ok": true,
+      "valor": {
+        "url": "https://todo-bien.example/",
+        "estado": 200,
+        "redirecciones": [],
+        "urlFinal": "https://todo-bien.example/",
+        "encabezados": {
+          "strict-transport-security": "max-age=31536000",
+          "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+          "x-content-type-options": "nosniff",
+          "referrer-policy": "no-referrer",
+          "server": "nginx"
+        }
+      }
+    },
+    "http": {
+      "ok": true,
+      "valor": {
+        "url": "http://todo-bien.example/",
+        "estado": 200,
+        "redirecciones": ["https://todo-bien.example/"],
+        "urlFinal": "https://todo-bien.example/",
+        "encabezados": {}
+      }
+    },
+    "certificado": {
+      "ok": true,
+      "valor": {
+        "valido": true,
+        "emisor": "Autoridad inventada",
+        "venceEl": "2027-03-31T15:00:00.000Z",
+        "nombres": ["todo-bien.example"],
+        "protocolo": "TLSv1.3"
+      }
+    }
+  }
+}

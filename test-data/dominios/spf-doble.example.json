@@ -1,0 +1,22 @@
+{
+  "dominio": "spf-doble.example",
+  "organizacional": "spf-doble.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "mail.hosting.example" }]
+  },
+  "txtRaiz": {
+    "ok": true,
+    "valor": ["v=spf1 -all", "v=spf1 include:otro.example ~all"]
+  },
+  "txtIncluidos": { "otro.example": { "ok": true, "valor": ["v=spf1 -all"] } },
+  "dmarc": {
+    "ok": true,
+    "valor": ["v=DMARC1; p=reject; rua=mailto:dmarc@spf-doble.example"]
+  },
+  "dmarcDe": "_dmarc.spf-doble.example",
+  "dkim": {
+    "default": { "ok": true, "valor": ["v=DKIM1; k=ed25519; p=YWJjZA=="] }
+  },
+  "web": { "host": null, "https": null, "http": null, "certificado": null }
+}

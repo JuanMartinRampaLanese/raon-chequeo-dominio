@@ -1,0 +1,18 @@
+{
+  "dominio": "spf-neutral.example",
+  "organizacional": "spf-neutral.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "aspmx.l.google.com" }]
+  },
+  "txtRaiz": { "ok": true, "valor": ["v=spf1 include:_spf.google.com ?all"] },
+  "txtIncluidos": {
+    "_spf.google.com": { "ok": true, "valor": ["v=spf1 -all"] }
+  },
+  "dmarc": { "ok": true, "valor": [] },
+  "dmarcDe": "_dmarc.spf-neutral.example",
+  "dkim": {
+    "google": { "ok": true, "valor": ["v=DKIM1; k=ed25519; p=YWJjZA=="] }
+  },
+  "web": { "host": null, "https": null, "http": null, "certificado": null }
+}

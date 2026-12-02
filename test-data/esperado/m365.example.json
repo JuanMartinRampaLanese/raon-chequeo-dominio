@@ -1,0 +1,13 @@
+{
+  "general": "revisar",
+  "prioridades": ["dmarc"],
+  "proveedor": "microsoft",
+  "controles": {
+    "spf": { "estado": "bien", "codigo": "spf.ok" },
+    "dkim": { "estado": "bien", "codigo": "dkim.ok" },
+    "dmarc": {
+      "estado": "revisar",
+      "codigo": "dmarc.subdominios_sin_proteccion"
+    }
+  }
+}

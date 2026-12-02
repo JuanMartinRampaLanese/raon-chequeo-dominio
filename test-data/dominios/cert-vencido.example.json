@@ -1,0 +1,58 @@
+{
+  "dominio": "cert-vencido.example",
+  "organizacional": "cert-vencido.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "mail.hosting.example" }]
+  },
+  "txtRaiz": { "ok": true, "valor": ["v=spf1 -all"] },
+  "txtIncluidos": {},
+  "dmarc": {
+    "ok": true,
+    "valor": ["v=DMARC1; p=reject; rua=mailto:dmarc@cert-vencido.example"]
+  },
+  "dmarcDe": "_dmarc.cert-vencido.example",
+  "dkim": {
+    "default": { "ok": true, "valor": ["v=DKIM1; k=ed25519; p=YWJjZA=="] }
+  },
+  "web": {
+    "host": "cert-vencido.example",
+    "https": {
+      "ok": true,
+      "valor": {
+        "url": "https://cert-vencido.example/",
+        "estado": 200,
+        "redirecciones": [],
+        "urlFinal": "https://cert-vencido.example/",
+        "encabezados": {
+          "strict-transport-security": "max-age=31536000",
+          "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+          "x-content-type-options": "nosniff",
+          "referrer-policy": "no-referrer",
+          "server": "nginx"
+        }
+      }
+    },
+    "http": {
+      "ok": true,
+      "valor": {
+        "url": "http://cert-vencido.example/",
+        "estado": 200,
+        "redirecciones": ["https://cert-vencido.example/"],
+        "urlFinal": "https://cert-vencido.example/",
+        "encabezados": {}
+      }
+    },
+    "certificado": {
+      "ok": true,
+      "valor": {
+        "valido": false,
+        "error": "CERT_HAS_EXPIRED",
+        "emisor": "Autoridad inventada",
+        "venceEl": "2026-11-28T15:00:00.000Z",
+        "nombres": ["cert-vencido.example"],
+        "protocolo": "TLSv1.3"
+      }
+    }
+  }
+}

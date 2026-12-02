@@ -1,0 +1,24 @@
+{
+  "dominio": "dkim-corta.example",
+  "organizacional": "dkim-corta.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "mail.hosting.example" }]
+  },
+  "txtRaiz": { "ok": true, "valor": ["v=spf1 -all"] },
+  "txtIncluidos": {},
+  "dmarc": {
+    "ok": true,
+    "valor": ["v=DMARC1; p=reject; rua=mailto:dmarc@dkim-corta.example"]
+  },
+  "dmarcDe": "_dmarc.dkim-corta.example",
+  "dkim": {
+    "default": {
+      "ok": true,
+      "valor": [
+        "v=DKIM1; k=rsa; p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQD88GJK49RQZstaGhakzGO1GiuF5i0/aF7H0h+bsGfAGS0F2vGvJ7pyJvU8vIdjY0rvw9+Nx/hHgm8+u3xjvF8/KM7krA1Y1kzvIYlwpHQUnkTMGpyxSJ9gdH7oOyb/fAe5eqe2JTDPEewjKK045doLq0662M9iRXThr2Mn2akiMQIDAQAB"
+      ]
+    }
+  },
+  "web": { "host": null, "https": null, "http": null, "certificado": null }
+}

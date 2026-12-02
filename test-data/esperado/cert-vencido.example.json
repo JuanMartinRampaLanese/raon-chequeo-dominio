@@ -1,0 +1,14 @@
+{
+  "general": "riesgo",
+  "prioridades": ["certificado"],
+  "proveedor": "otro",
+  "controles": {
+    "spf": { "estado": "bien", "codigo": "spf.ok" },
+    "dkim": { "estado": "bien", "codigo": "dkim.ok" },
+    "dmarc": { "estado": "bien", "codigo": "dmarc.ok" },
+    "https": { "estado": "bien", "codigo": "https.ok" },
+    "certificado": { "estado": "riesgo", "codigo": "certificado.vencido" },
+    "encabezados": { "estado": "bien", "codigo": "encabezados.ok" },
+    "servidor": { "estado": "bien", "codigo": "servidor.ok" }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "general": "revisar",
+  "prioridades": ["https"],
+  "proveedor": "otro",
+  "controles": {
+    "spf": { "estado": "bien", "codigo": "spf.ok" },
+    "dkim": { "estado": "bien", "codigo": "dkim.ok" },
+    "dmarc": { "estado": "bien", "codigo": "dmarc.ok" },
+    "https": { "estado": "revisar", "codigo": "https.sin_redireccion" },
+    "certificado": { "estado": "bien", "codigo": "certificado.ok" },
+    "encabezados": { "estado": "bien", "codigo": "encabezados.ok" },
+    "servidor": { "estado": "bien", "codigo": "servidor.ok" }
+  }
+}

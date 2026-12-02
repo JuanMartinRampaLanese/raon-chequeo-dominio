@@ -1,0 +1,10 @@
+{
+  "general": "riesgo",
+  "prioridades": ["spf"],
+  "proveedor": "otro",
+  "controles": {
+    "spf": { "estado": "riesgo", "codigo": "spf.permite_todo" },
+    "dkim": { "estado": "bien", "codigo": "dkim.ok" },
+    "dmarc": { "estado": "bien", "codigo": "dmarc.ok" }
+  }
+}

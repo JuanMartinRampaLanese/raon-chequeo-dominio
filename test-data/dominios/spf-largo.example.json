@@ -1,0 +1,32 @@
+{
+  "dominio": "spf-largo.example",
+  "organizacional": "spf-largo.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "mail.hosting.example" }]
+  },
+  "txtRaiz": { "ok": true, "valor": ["v=spf1 include:a1.example -all"] },
+  "txtIncluidos": {
+    "a1.example": { "ok": true, "valor": ["v=spf1 include:a2.example -all"] },
+    "a2.example": { "ok": true, "valor": ["v=spf1 include:a3.example -all"] },
+    "a3.example": { "ok": true, "valor": ["v=spf1 include:a4.example -all"] },
+    "a4.example": { "ok": true, "valor": ["v=spf1 include:a5.example -all"] },
+    "a5.example": { "ok": true, "valor": ["v=spf1 include:a6.example -all"] },
+    "a6.example": { "ok": true, "valor": ["v=spf1 include:a7.example -all"] },
+    "a7.example": { "ok": true, "valor": ["v=spf1 include:a8.example -all"] },
+    "a8.example": { "ok": true, "valor": ["v=spf1 include:a9.example -all"] },
+    "a9.example": { "ok": true, "valor": ["v=spf1 include:a10.example -all"] },
+    "a10.example": { "ok": true, "valor": ["v=spf1 include:a11.example -all"] },
+    "a11.example": { "ok": true, "valor": ["v=spf1 include:a12.example -all"] },
+    "a12.example": { "ok": true, "valor": ["v=spf1 -all"] }
+  },
+  "dmarc": {
+    "ok": true,
+    "valor": ["v=DMARC1; p=reject; rua=mailto:dmarc@spf-largo.example"]
+  },
+  "dmarcDe": "_dmarc.spf-largo.example",
+  "dkim": {
+    "default": { "ok": true, "valor": ["v=DKIM1; k=ed25519; p=YWJjZA=="] }
+  },
+  "web": { "host": null, "https": null, "http": null, "certificado": null }
+}

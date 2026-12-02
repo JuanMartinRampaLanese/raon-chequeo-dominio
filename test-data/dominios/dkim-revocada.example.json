@@ -1,0 +1,17 @@
+{
+  "dominio": "dkim-revocada.example",
+  "organizacional": "dkim-revocada.example",
+  "mx": {
+    "ok": true,
+    "valor": [{ "prioridad": 10, "host": "mail.hosting.example" }]
+  },
+  "txtRaiz": { "ok": true, "valor": ["v=spf1 -all"] },
+  "txtIncluidos": {},
+  "dmarc": {
+    "ok": true,
+    "valor": ["v=DMARC1; p=reject; rua=mailto:dmarc@dkim-revocada.example"]
+  },
+  "dmarcDe": "_dmarc.dkim-revocada.example",
+  "dkim": { "default": { "ok": true, "valor": ["v=DKIM1; k=rsa; p="] } },
+  "web": { "host": null, "https": null, "http": null, "certificado": null }
+}

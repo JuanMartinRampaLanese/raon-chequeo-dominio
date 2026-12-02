@@ -1,0 +1,12 @@
+{
+  "general": "riesgo",
+  "prioridades": ["dmarc", "spf", "https"],
+  "proveedor": "otro",
+  "controles": {
+    "spf": { "estado": "riesgo", "codigo": "spf.ausente" },
+    "dkim": { "estado": "revisar", "codigo": "dkim.no_encontrado" },
+    "dmarc": { "estado": "riesgo", "codigo": "dmarc.ausente" },
+    "https": { "estado": "riesgo", "codigo": "https.ausente" },
+    "servidor": { "estado": "bien", "codigo": "servidor.ok" }
+  }
+}
