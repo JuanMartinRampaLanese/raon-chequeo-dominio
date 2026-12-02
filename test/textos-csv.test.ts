@@ -40,6 +40,16 @@ describe("textos", () => {
       "Correo: Google Workspace",
     );
     expect(formatearInforme(informe, false)).not.toContain("Correo: google");
+    const conNota: Informe = {
+      ...informe,
+      web: {
+        host: null,
+        nota: "Este dominio no tiene web; revisamos solo el correo",
+      },
+    };
+    expect(formatearInforme(conNota, false)).toContain(
+      "Web: Este dominio no tiene web; revisamos solo el correo",
+    );
   });
 });
 

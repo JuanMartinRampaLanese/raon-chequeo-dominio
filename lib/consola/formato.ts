@@ -27,8 +27,9 @@ export function formatearInforme(
     `RAON — ${informe.dominioMostrado}`,
     `Estado general: ${informe.general}`,
     `Correo: ${nombreProveedor(informe.correo.proveedor)}`,
-    "",
   ];
+  if (informe.web.nota) lineas.push(`Web: ${informe.web.nota}`);
+  lineas.push("");
   if (informe.prioridades.length > 0) {
     lineas.push("Las 3 cosas que arreglaría ya:");
     for (const id of informe.prioridades) {

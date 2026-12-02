@@ -289,14 +289,15 @@ Mira `server` y `x-powered-by` de la respuesta HTTPS final (o HTTP si no hay HTT
 - `/ejemplo` — El informe de `test-data/dominios/estudio-contable.example.json` con fecha fija, sin red, con la etiqueta «Ejemplo con datos inventados».
 - Mensajes de error con el mismo diseño: dominio inválido, inexistente, casilla gratuita, demasiados pedidos («Hiciste muchas revisiones seguidas. Probá en unos minutos.») y no se pudo revisar.
 - **Vista de impresión:** A4, sin botones ni formularios, con marca RAON, dominio, fecha, todos los desplegables abiertos y la línea «Revisión pasiva de información pública. No reemplaza una auditoría.»
-- Imagen para compartir (Open Graph) **fija**, igual para todos los enlaces: nunca muestra el resultado de un dominio en la vista previa de WhatsApp.
+- Imagen para compartir (Open Graph) **fija**, igual para todos los enlaces: nunca muestra el resultado de un dominio en la vista previa de WhatsApp. La dirección base del sitio (`metadataBase`) sale de `NEXT_PUBLIC_SITIO_URL`; si no está, de `https://${VERCEL_PROJECT_PRODUCTION_URL}`; si tampoco, `http://localhost:3000`. Nunca fija en el código: si el subdominio todavía no existe, la vista previa de WhatsApp queda rota.
+- Ícono del sitio (`app/icon.svg`): una «R» en azul tinta sobre fondo claro.
 - JavaScript en el navegador solo para «Copiar» e «Imprimir».
 
 ### Diseño
 - Identidad RAON: azul tinta `#14213D` (texto y marca), azul de acción `#2347C5`, plateado `#C9CED6` (líneas y bordes), fondo `#F7F8FA`. Verde, ámbar, rojo ladrillo y gris **solo** para los estados.
 - Si existe `public/logo-raon.png`, usarlo; si no, la palabra RAON.
 - Fuentes del sistema (sin `next/font/google`), números tabulares en fechas y días.
-- Elemento distintivo: la **tira del semáforo**, una barra horizontal con un segmento por control (en su color, con la inicial y el nombre accesible) arriba del informe. Lo demás, sobrio.
+- Elemento distintivo: la **tira del semáforo**, una barra horizontal con un segmento por control (en su color, con un **nombre corto visible**: SPF, DKIM, DMARC, HTTPS, Certificado, Encabezados, Versiones; nunca solo la inicial, porque DKIM y DMARC empiezan igual; en el celular puede ir en dos filas) arriba del informe. Lo demás, sobrio.
 - Evitar el kit genérico: nada de grillas de tarjetas iguales con la misma sombra, gradientes decorativos ni etiquetas en MAYÚSCULAS. Botones con verbos concretos («Revisar mi dominio», «Copiar registro»).
 - Responsive (390 px y 1440 px) y accesible: el estado nunca solo con color, foco visible, contraste AA.
 
@@ -313,7 +314,7 @@ Mira `server` y `x-powered-by` de la respuesta HTTPS final (o HTTP si no hay HTT
 - **Caché** en memoria por `dominio|selector`, 10 minutos, máximo 500 entradas. Un resultado en caché no cuenta para el límite.
 - Máximo 3 revisiones simultáneas por instancia; la cuarta espera.
 - **Privacidad:** no se guardan dominios, IPs ni resultados fuera de esa caché. Logs solo con duración y códigos de error, sin dominio ni IP.
-- Encabezados propios: CSP que funcione con Next.js, `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, HSTS.
+- Encabezados propios: CSP con **nonce** por pedido, como en raon-web (`proxy.ts`): en producción `script-src` sin `'unsafe-inline'` ni `'unsafe-eval'` (y `style-src` con nonce si Next lo permite; si no, anotarlo en el registro). Además `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, HSTS y `poweredByHeader: false` (sin `X-Powered-By`). Una herramienta que revisa encabezados de seguridad tiene que pasar su propio chequeo.
 - Lo que la herramienta **no hace nunca:** escanear puertos, probar contraseñas, buscar subdominios, seguir enlaces de la página, leer el cuerpo de la página, probar vulnerabilidades ni probar selectores DKIM fuera de la lista.
 - `SECURITY.md`. CI con gitleaks y CodeQL; Dependabot semanal.
 
@@ -432,17 +433,26 @@ En español, con este orden:
 - [x] Nombres de proveedor legibles en la consola (sección 10)
 
 ### Fase 2 — Web pública y API
-- [ ] `lib/servicio`: `obtenerInforme` con caché, límite de pedidos, máximo de revisiones simultáneas y tiempo máximo (sección 13)
-- [ ] `/` con formulario sin JavaScript y `/d` que normaliza y redirige
-- [ ] `/d/[dominio]` con streaming, tira del semáforo, prioridades, tarjetas, «Copiar», selector DKIM opcional y botón de WhatsApp
-- [ ] `/ejemplo` sin red
-- [ ] Pantallas de error
-- [ ] Vista de impresión A4
-- [ ] `GET /api/chequeo` (sección 12)
-- [ ] Encabezados de seguridad, `noindex` en los informes e imagen Open Graph fija
-- [ ] Diseño de la sección 11, revisado a 390 px y a 1440 px
-- [ ] Tests del servicio (caché, límite, simultáneas) y de la API (códigos de respuesta) con red falsa
-- [ ] Instrucciones de deploy en Vercel en el README
+- [x] `lib/servicio`: `obtenerInforme` con caché, límite de pedidos, máximo de revisiones simultáneas y tiempo máximo (sección 13)
+- [x] `/` con formulario sin JavaScript y `/d` que normaliza y redirige
+- [x] `/d/[dominio]` con streaming, tira del semáforo, prioridades, tarjetas, «Copiar», selector DKIM opcional y botón de WhatsApp
+- [x] `/ejemplo` sin red
+- [x] Pantallas de error
+- [x] Vista de impresión A4
+- [x] `GET /api/chequeo` (sección 12)
+- [x] Encabezados de seguridad, `noindex` en los informes e imagen Open Graph fija
+- [x] Diseño de la sección 11, revisado a 390 px y a 1440 px
+- [x] Tests del servicio (caché, límite, simultáneas) y de la API (códigos de respuesta) con red falsa
+- [x] Instrucciones de deploy en Vercel en el README
+
+#### Correcciones de la revisión (2026-12-02)
+- [ ] CSP con nonce y sin `X-Powered-By` (sección 13). Test que verifique que en producción `script-src` no tiene `'unsafe-inline'`
+- [ ] Tira del semáforo con nombres cortos visibles en vez de iniciales (sección 11). Hoy se lee «S D D H C E V»
+- [ ] Casilla gratuita en el inicio: aviso informativo (no en rojo como error) con el botón «Consultar por WhatsApp» (sección 6)
+- [ ] `/d/[dominio]` con un dominio inválido muestra el error específico de `normalizar` (IP, casilla gratuita con WhatsApp, terminación, etc.) en vez del genérico
+- [ ] `metadataBase` desde variables de entorno (sección 11), sumada a `.env.example` y al README
+- [ ] El mensaje de WhatsApp usa `dominioMostrado` (con tildes), no el punycode
+- [ ] `app/icon.svg` (hoy `/favicon.ico` da 404) y ejemplo en el campo del dominio: `tuempresa.com.uy`
 
 ### Fase 3 — Base de la vigilancia y pulido de portfolio
 - [ ] `compararInformes` con tests (sección 16)
@@ -476,3 +486,8 @@ En español, con este orden:
 - Hecho: corregí el `lookup` de HTTP/HTTPS para Node 20 o posterior y lo probé contra un servidor local; agregué el proveedor `desconocido` y el caso 22 con esperado manual; hice abortables todas las operaciones de `Red`, cancelé el resolvedor DNS por revisión, agregué los selectores de Cloudflare y Proton, comparé dominios registrables en las redirecciones, tokenicé los mecanismos SPF y mostré nombres legibles de proveedor en la consola.
 - Decisiones: cada dominio de la consola crea su propio `RedNode`; el límite total envuelve la interfaz completa para cortar también redes falsas que ignoren la señal; un MX fallido conserva `recibeCorreo = true` y nunca genera registros destructivos; el CSV mantiene los ids estables de proveedor y solo la presentación usa los nombres legibles. No adelanté trabajo de Fase 2.
 - Probar a mano: ejecutar `npm run chequear -- raon.uy` con red para confirmar HTTP, HTTPS, certificado y que `cf2024-1` detecta DKIM; revisar que los nombres de proveedor sean adecuados para el público; repetir la prueba TLS local con un certificado autofirmado si el equipo tiene `openssl`.
+
+### Fase 2 — 2026-12-02
+- Hecho: agregué el servicio compartido con caché de 10 minutos y 500 entradas, límites por IP y global, cola de tres revisiones y corte a los 12 segundos; construí el inicio, la redirección normalizada, el informe por streaming, el ejemplo sin red, los errores, la API, la imagen Open Graph fija y los encabezados de seguridad. Implementé la interfaz completa con la paleta RAON y la tira del semáforo, acciones de copiar e imprimir, selector DKIM, WhatsApp y una salida A4 con todos los detalles. Sumé tests con red falsa para servicio y API, mostré `web.nota` en web y consola y documenté el deploy en Vercel. Revisé inicio, error e informe a 390 px y 1440 px, y la vista previa A4 en Brave.
+- Decisiones: los aciertos de caché se resuelven antes de contar el pedido; caché, límites y concurrencia son por instancia y el README recomienda complementar el límite en Vercel Firewall; el ejemplo usa el fixture inventado y la fecha fija de la sección 17; la web usa fuentes del sistema y una imagen social sin datos del dominio; la impresión tiene una copia exclusiva para papel de cada detalle porque los navegadores no expanden de forma confiable un `<details>` cerrado. El handler inyectable de la API vive fuera de `route.ts` para respetar los exports admitidos por Next.js.
+- Probar a mano: publicar una preview en Vercel y confirmar CSP, HSTS, `noindex`, `no-store`, la IP del proxy y el límite del firewall; configurar `NEXT_PUBLIC_WHATSAPP` y probar el enlace; revisar un dominio propio autorizado para validar el streaming y las consultas reales; probar «Copiar registro» y guardar el A4 como PDF en Chrome, Firefox y Safari; hacer una última revisión de todos los textos con una persona antes de publicar.
