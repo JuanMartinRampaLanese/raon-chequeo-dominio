@@ -21,13 +21,13 @@ interface Esperado {
 const AHORA = new Date("2026-12-01T15:00:00Z");
 const RAIZ = process.cwd();
 
-describe("los 21 casos inventados", async () => {
+describe("los 22 casos inventados", async () => {
   const archivos = (
     await readdir(join(RAIZ, "test-data", "dominios"))
   ).toSorted();
 
-  it("incluye exactamente los 21 escenarios de la sección 17", () => {
-    expect(archivos).toHaveLength(21);
+  it("incluye exactamente los 22 escenarios de la sección 17", () => {
+    expect(archivos).toHaveLength(22);
     expect(archivos.every((archivo) => archivo.endsWith(".example.json"))).toBe(
       true,
     );
@@ -61,4 +61,35 @@ describe("los 21 casos inventados", async () => {
       }).toEqual(esperado);
     });
   }
+
+  it("un timeout de MX no supone que el dominio carece de correo", async () => {
+    const datos = JSON.parse(
+      await readFile(
+        join(RAIZ, "test-data", "dominios", "mx-timeout.example.json"),
+        "utf8",
+      ),
+    ) as DatosCrudos;
+    const informe = armarInforme(
+      datos,
+      {
+        dominio: datos.dominio,
+        dominioMostrado: datos.dominio,
+        organizacional: datos.organizacional,
+      },
+      AHORA,
+      17,
+    );
+    expect(informe.correo).toEqual({
+      proveedor: "desconocido",
+      recibeCorreo: true,
+      mx: [],
+    });
+    expect(
+      informe.hallazgos.find((item) => item.id === "spf"),
+    ).not.toHaveProperty("registroSugerido");
+    expect(informe.hallazgos.find((item) => item.id === "dkim")).toMatchObject({
+      estado: "revisar",
+      codigo: "dkim.no_encontrado",
+    });
+  });
 });

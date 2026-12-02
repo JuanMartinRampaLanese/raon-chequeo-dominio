@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { obtenerDatos, pedirConRedirecciones } from "@/lib/consultas";
-import type { EntradaNormalizada } from "@/lib/modelo";
+import {
+  obtenerDatos,
+  pedirConRedirecciones,
+  SELECTORES_DKIM,
+  type Red,
+} from "@/lib/consultas";
+import type { EntradaNormalizada, Resultado } from "@/lib/modelo";
 
 import { RedFalsa } from "./red-falsa";
 
@@ -112,6 +117,84 @@ describe("obtenerDatos", () => {
     expect(datos.dmarc).toMatchObject({
       ok: true,
       valor: [expect.stringContaining("sp=quarantine")],
+    });
+  });
+
+  it("prioriza cf2024-1 para Cloudflare e incluye los selectores de Proton", async () => {
+    const red = new RedFalsa();
+    const dominio = "selectores.example";
+    const entradaCloudflare: EntradaNormalizada = {
+      dominio,
+      dominioMostrado: dominio,
+      organizacional: dominio,
+    };
+    red.mx.set(dominio, {
+      ok: true,
+      valor: [{ prioridad: 10, host: "correo.mx.cloudflare.net" }],
+    });
+    red.ips.set(dominio, { ok: true, valor: [] });
+    red.ips.set(`www.${dominio}`, { ok: true, valor: [] });
+
+    await obtenerDatos(entradaCloudflare, { tiempoMaximoMs: 1_000 }, red);
+
+    const selectores = red.consultasTxt
+      .filter((nombre) => nombre.includes("._domainkey."))
+      .map((nombre) => nombre.split("._domainkey.")[0]);
+    expect(selectores[0]).toBe("cf2024-1");
+    expect(selectores).toEqual(expect.arrayContaining([...SELECTORES_DKIM]));
+    expect(selectores).toEqual(
+      expect.arrayContaining(["protonmail", "protonmail2", "protonmail3"]),
+    );
+  });
+
+  it("termina al vencer el tiempo aunque la red falsa nunca responda", async () => {
+    const nunca = <T>(): Promise<Resultado<T>> =>
+      new Promise<Resultado<T>>(() => undefined);
+    const redColgada: Red = {
+      resolverMx: () => nunca<{ prioridad: number; host: string }[]>(),
+      resolverTxt: () => nunca<string[]>(),
+      resolverNs: () => nunca<string[]>(),
+      resolverIps: () => nunca<string[]>(),
+      solicitar: () =>
+        nunca<{
+          estado: number;
+          encabezados: Record<string, string>;
+        }>(),
+      obtenerCertificado: () =>
+        nunca<{
+          valido: boolean;
+          emisor: string;
+          venceEl: string;
+          nombres: string[];
+          protocolo: string;
+        }>(),
+    };
+    const dominio = "dns-colgado.example";
+    const inicio = performance.now();
+    const datos = await obtenerDatos(
+      {
+        dominio,
+        dominioMostrado: dominio,
+        organizacional: dominio,
+      },
+      { tiempoMaximoMs: 50 },
+      redColgada,
+    );
+
+    expect(performance.now() - inicio).toBeLessThan(500);
+    expect(datos.mx).toEqual({ ok: false, motivo: "timeout" });
+    expect(datos.txtRaiz).toEqual({ ok: false, motivo: "timeout" });
+    expect(datos.dmarc).toEqual({ ok: false, motivo: "timeout" });
+    expect(Object.values(datos.dkim)).not.toHaveLength(0);
+    expect(
+      Object.values(datos.dkim).every(
+        (item) => !item.ok && item.motivo === "timeout",
+      ),
+    ).toBe(true);
+    expect(datos.web).toMatchObject({
+      https: { ok: false, motivo: "timeout" },
+      http: { ok: false, motivo: "timeout" },
+      certificado: { ok: false, motivo: "timeout" },
     });
   });
 });

@@ -9,7 +9,13 @@ export type IdControl =
   | "encabezados"
   | "servidor";
 export type Proveedor =
-  "google" | "microsoft" | "zoho" | "cloudflare" | "otro" | "ninguno";
+  | "google"
+  | "microsoft"
+  | "zoho"
+  | "cloudflare"
+  | "otro"
+  | "ninguno"
+  | "desconocido";
 
 export type MotivoFallo = "timeout" | "error";
 export type Resultado<T> =

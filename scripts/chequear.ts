@@ -29,6 +29,8 @@ interface Argumentos {
   csv?: string;
 }
 
+type CrearRed = () => Red;
+
 function valor(args: string[], indice: number, opcion: string): string {
   const siguiente = args[indice + 1];
   if (!siguiente || siguiente.startsWith("--"))
@@ -121,7 +123,7 @@ async function desdeDominio(
 async function ejecutarLista(
   argumentos: Argumentos,
   ahora: Date,
-  red: Red,
+  crearRed: CrearRed,
 ): Promise<void> {
   const contenido = await readFile(resolve(argumentos.lista ?? ""), "utf8");
   const dominios = contenido
@@ -133,7 +135,7 @@ async function ejecutarLista(
     try {
       filas.push(
         filaInforme(
-          await desdeDominio(dominio, argumentos.selector, ahora, red),
+          await desdeDominio(dominio, argumentos.selector, ahora, crearRed()),
         ),
       );
     } catch (error) {
@@ -157,18 +159,23 @@ async function ejecutarLista(
 
 export async function main(
   args = process.argv.slice(2),
-  red: Red = new RedNode(),
+  crearRed: CrearRed = () => new RedNode(),
 ): Promise<void> {
   const argumentos = parsearArgumentos(args);
   const ahora = fechaArgumento(argumentos.ahora);
   if (argumentos.lista) {
-    await ejecutarLista(argumentos, ahora, red);
+    await ejecutarLista(argumentos, ahora, crearRed);
     return;
   }
   const informe = argumentos.archivo
     ? await desdeArchivo(argumentos.archivo, ahora)
     : argumentos.dominio
-      ? await desdeDominio(argumentos.dominio, argumentos.selector, ahora, red)
+      ? await desdeDominio(
+          argumentos.dominio,
+          argumentos.selector,
+          ahora,
+          crearRed(),
+        )
       : (() => {
           throw new Error(
             "Uso: npm run chequear -- dominio | --archivo datos.json | --lista dominios.txt --csv salida.csv",

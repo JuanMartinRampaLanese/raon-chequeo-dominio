@@ -16,6 +16,20 @@ export interface TextoControl {
   detalle?: string;
 }
 
+export const NOMBRES_PROVEEDOR: Record<Proveedor, string> = {
+  google: "Google Workspace",
+  microsoft: "Microsoft 365",
+  zoho: "Zoho Mail",
+  cloudflare: "Cloudflare (solo reenvía el correo)",
+  otro: "Otro proveedor",
+  ninguno: "No recibe correo",
+  desconocido: "No pudimos consultarlo",
+};
+
+export function nombreProveedor(proveedor: Proveedor): string {
+  return NOMBRES_PROVEEDOR[proveedor];
+}
+
 const TEXTOS: Record<string, TextoControl> = {
   "consulta.sin_datos": {
     resumen: "No pudimos revisarlo ahora. Probá de nuevo en unos minutos.",

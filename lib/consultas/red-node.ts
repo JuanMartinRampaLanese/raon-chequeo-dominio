@@ -15,6 +15,7 @@ function motivo(error: unknown): MotivoFallo {
   const nombre = error instanceof Error ? error.name : "";
   return codigo === "ETIMEOUT" ||
     codigo === "ETIMEDOUT" ||
+    codigo === "ECANCELLED" ||
     nombre === "AbortError"
     ? "timeout"
     : "error";
@@ -52,11 +53,33 @@ export class RedNode implements Red {
     this.resolver.setServers(servidores);
   }
 
+  private async consultarDns<T>(
+    signal: AbortSignal | undefined,
+    consulta: () => Promise<T>,
+  ): Promise<T> {
+    const cancelar = (): void => this.resolver.cancel();
+    if (signal?.aborted) {
+      cancelar();
+      throw Object.assign(new Error("Consulta DNS abortada"), {
+        code: "ECANCELLED",
+      });
+    }
+    signal?.addEventListener("abort", cancelar, { once: true });
+    try {
+      return await consulta();
+    } finally {
+      signal?.removeEventListener("abort", cancelar);
+    }
+  }
+
   async resolverMx(
     dominio: string,
+    signal?: AbortSignal,
   ): Promise<Resultado<{ prioridad: number; host: string }[]>> {
     try {
-      const valores = await this.resolver.resolveMx(dominio);
+      const valores = await this.consultarDns(signal, () =>
+        this.resolver.resolveMx(dominio),
+      );
       return {
         ok: true,
         valor: valores.map(({ exchange, priority }) => ({
@@ -71,9 +94,14 @@ export class RedNode implements Red {
     }
   }
 
-  async resolverTxt(nombre: string): Promise<Resultado<string[]>> {
+  async resolverTxt(
+    nombre: string,
+    signal?: AbortSignal,
+  ): Promise<Resultado<string[]>> {
     try {
-      const valores = await this.resolver.resolveTxt(nombre);
+      const valores = await this.consultarDns(signal, () =>
+        this.resolver.resolveTxt(nombre),
+      );
       return { ok: true, valor: valores.map((partes) => partes.join("")) };
     } catch (error) {
       return ausente(error)
@@ -82,9 +110,17 @@ export class RedNode implements Red {
     }
   }
 
-  async resolverNs(nombre: string): Promise<Resultado<string[]>> {
+  async resolverNs(
+    nombre: string,
+    signal?: AbortSignal,
+  ): Promise<Resultado<string[]>> {
     try {
-      return { ok: true, valor: await this.resolver.resolveNs(nombre) };
+      return {
+        ok: true,
+        valor: await this.consultarDns(signal, () =>
+          this.resolver.resolveNs(nombre),
+        ),
+      };
     } catch (error) {
       return ausente(error)
         ? { ok: true, valor: [] }
@@ -92,29 +128,38 @@ export class RedNode implements Red {
     }
   }
 
-  async resolverIps(nombre: string): Promise<Resultado<string[]>> {
-    const [v4, v6] = await Promise.allSettled([
-      this.resolver.resolve4(nombre),
-      this.resolver.resolve6(nombre),
-    ]);
-    const ips = [
-      ...(v4.status === "fulfilled" ? v4.value : []),
-      ...(v6.status === "fulfilled" ? v6.value : []),
-    ];
-    if (ips.length > 0) return { ok: true, valor: ips };
-    const errores = [v4, v6]
-      .filter(
-        (resultado): resultado is PromiseRejectedResult =>
-          resultado.status === "rejected",
-      )
-      .map((resultado) => resultado.reason as unknown);
-    if (errores.every(ausente)) return { ok: true, valor: [] };
-    return {
-      ok: false,
-      motivo: errores.some((error) => motivo(error) === "timeout")
-        ? "timeout"
-        : "error",
-    };
+  async resolverIps(
+    nombre: string,
+    signal?: AbortSignal,
+  ): Promise<Resultado<string[]>> {
+    try {
+      const [v4, v6] = await this.consultarDns(signal, () =>
+        Promise.allSettled([
+          this.resolver.resolve4(nombre),
+          this.resolver.resolve6(nombre),
+        ]),
+      );
+      const ips = [
+        ...(v4.status === "fulfilled" ? v4.value : []),
+        ...(v6.status === "fulfilled" ? v6.value : []),
+      ];
+      if (ips.length > 0) return { ok: true, valor: ips };
+      const errores = [v4, v6]
+        .filter(
+          (resultado): resultado is PromiseRejectedResult =>
+            resultado.status === "rejected",
+        )
+        .map((resultado) => resultado.reason as unknown);
+      if (errores.every(ausente)) return { ok: true, valor: [] };
+      return {
+        ok: false,
+        motivo: errores.some((error) => motivo(error) === "timeout")
+          ? "timeout"
+          : "error",
+      };
+    } catch (error) {
+      return { ok: false, motivo: motivo(error) };
+    }
   }
 
   async solicitar(
@@ -135,8 +180,14 @@ export class RedNode implements Red {
           signal: senal,
           servername: url.protocol === "https:" ? url.hostname : undefined,
           rejectUnauthorized: false,
-          lookup: (_host, _opciones, callback) =>
-            callback(null, ip, ip.includes(":") ? 6 : 4),
+          lookup: (_host, opciones, callback) => {
+            const family = ip.includes(":") ? 6 : 4;
+            if (opciones.all) {
+              callback(null, [{ address: ip, family }]);
+            } else {
+              callback(null, ip, family);
+            }
+          },
         },
         (respuesta) => {
           const headers = encabezadosPlanos(respuesta.headers);

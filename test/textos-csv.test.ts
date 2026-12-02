@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { crearCsv } from "@/lib/consola";
-import { completarPlantilla, formatearFecha } from "@/lib/textos";
+import { crearCsv, formatearInforme } from "@/lib/consola";
+import type { Informe } from "@/lib/modelo";
+import {
+  completarPlantilla,
+  formatearFecha,
+  nombreProveedor,
+} from "@/lib/textos";
 import { parsearArgumentos } from "@/scripts/chequear";
 
 describe("textos", () => {
@@ -13,6 +18,28 @@ describe("textos", () => {
 
   it("formatea fechas para Uruguay", () => {
     expect(formatearFecha("2026-12-01T15:00:00Z")).toBe("01/12/2026");
+  });
+
+  it("muestra nombres legibles de proveedor en la consola", () => {
+    expect(nombreProveedor("google")).toBe("Google Workspace");
+    expect(nombreProveedor("microsoft")).toBe("Microsoft 365");
+    expect(nombreProveedor("desconocido")).toBe("No pudimos consultarlo");
+    const informe: Informe = {
+      version: 1,
+      dominio: "proveedor.example",
+      dominioMostrado: "proveedor.example",
+      fecha: "2026-12-01T15:00:00.000Z",
+      correo: { proveedor: "google", recibeCorreo: true, mx: [] },
+      web: { host: null },
+      general: "bien",
+      hallazgos: [],
+      prioridades: [],
+      duracionMs: 1,
+    };
+    expect(formatearInforme(informe, false)).toContain(
+      "Correo: Google Workspace",
+    );
+    expect(formatearInforme(informe, false)).not.toContain("Correo: google");
   });
 });
 

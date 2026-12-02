@@ -418,18 +418,18 @@ En español, con este orden:
 - [x] `lib/evaluar`: los 7 controles y el proveedor de correo (sección 8)
 - [x] `lib/informe`: `armarInforme`, general y prioridades (sección 9)
 - [x] `lib/textos`: textos por código y proveedor, tabla de versiones de PHP (sección 10)
-- [x] `test-data/` con los 21 casos y sus esperados escritos a mano
+- [x] `test-data/` con los 22 casos y sus esperados escritos a mano
 - [x] Tests de la sección 17
 - [x] Consola `npm run chequear` con `--json`, `--selector`, `--archivo` y modo lista con CSV (sección 15)
 
 #### Correcciones de la revisión (2026-12-02)
-- [ ] `RedNode.solicitar`: la opción `lookup` respeta `opciones.all` (sección 7). Hoy todos los pedidos HTTP y HTTPS reales fallan con `ERR_INVALID_IP_ADDRESS` y la web siempre sale «sin datos». Test con servidor local (sección 17)
-- [ ] Proveedor `desconocido` cuando falla la consulta MX, con `recibeCorreo = true` (sección 8). Hoy un timeout del MX dice «no recibe correo», pone DKIM como «no aplica» y sugiere `v=spf1 -all`, que le cortaría el correo al cliente. Caso 22 `mx-timeout.example` con su esperado escrito a mano y el test de fixtures pasando de 21 a 22
-- [ ] El tiempo máximo de 12 s corta también el DNS: `RedNode` por revisión, `resolver.cancel()` al abortar y consultas envueltas en `obtenerDatos` (sección 7). Test de DNS colgado
-- [ ] Selectores DKIM `cf2024-1`, `protonmail`, `protonmail2` y `protonmail3`; `cf2024-1` primero para cloudflare (sección 7). Hoy `raon.uy` sale con DKIM «revisar» aunque tiene firma
-- [ ] `web.nota` de redirección solo si cambia el dominio registrable (sección 8)
-- [ ] SPF: detectar `all`, `?all` y `ptr` por token, no con `\b` sobre todo el registro (un include como `include:all.ejemplo.com` hoy cuenta como `all`)
-- [ ] Nombres de proveedor legibles en la consola (sección 10)
+- [x] `RedNode.solicitar`: la opción `lookup` respeta `opciones.all` (sección 7). Hoy todos los pedidos HTTP y HTTPS reales fallan con `ERR_INVALID_IP_ADDRESS` y la web siempre sale «sin datos». Test con servidor local (sección 17)
+- [x] Proveedor `desconocido` cuando falla la consulta MX, con `recibeCorreo = true` (sección 8). Hoy un timeout del MX dice «no recibe correo», pone DKIM como «no aplica» y sugiere `v=spf1 -all`, que le cortaría el correo al cliente. Caso 22 `mx-timeout.example` con su esperado escrito a mano y el test de fixtures pasando de 21 a 22
+- [x] El tiempo máximo de 12 s corta también el DNS: `RedNode` por revisión, `resolver.cancel()` al abortar y consultas envueltas en `obtenerDatos` (sección 7). Test de DNS colgado
+- [x] Selectores DKIM `cf2024-1`, `protonmail`, `protonmail2` y `protonmail3`; `cf2024-1` primero para cloudflare (sección 7). Hoy `raon.uy` sale con DKIM «revisar» aunque tiene firma
+- [x] `web.nota` de redirección solo si cambia el dominio registrable (sección 8)
+- [x] SPF: detectar `all`, `?all` y `ptr` por token, no con `\b` sobre todo el registro (un include como `include:all.ejemplo.com` hoy cuenta como `all`)
+- [x] Nombres de proveedor legibles en la consola (sección 10)
 
 ### Fase 2 — Web pública y API
 - [ ] `lib/servicio`: `obtenerInforme` con caché, límite de pedidos, máximo de revisiones simultáneas y tiempo máximo (sección 13)
@@ -471,3 +471,8 @@ En español, con este orden:
 - Hecho: armé el proyecto base con Next.js, TypeScript estricto, Tailwind, configuración de shadcn/ui, Vitest, ESLint y Prettier; agregué documentación y automatizaciones; implementé normalización, textos, proveedor, los siete evaluadores puros, armado del informe, red inyectable, DNS/TLS/HTTP, redirecciones manuales, guardia SSRF con IP fijada, los 21 casos `.example`, esperados manuales, consola y CSV. Los tests usan exclusivamente una red falsa.
 - Decisiones: dejé la página inicial como un stub técnico para no adelantar la Fase 2; los tipos compartidos viven en `lib/modelo.ts`; el modo archivo evita deliberadamente la normalización de `.example`; fijé un máximo de 12 consultas SPF y tres redirecciones; el build usa webpack porque Turbopack no pudo iniciar su proceso de PostCSS en el entorno aislado de desarrollo.
 - Probar a mano: ejecutar una consulta contra un dominio propio autorizado para validar DNS, TLS y HTTP reales; abrir el CSV del modo lista en Excel en español; revisar los textos con una persona; confirmar en Google y Microsoft las rutas de menú de DKIM y volver a verificar en php.net las fechas de soporte antes de publicar.
+
+### Fase 1 — Correcciones de revisión — 2026-12-02
+- Hecho: corregí el `lookup` de HTTP/HTTPS para Node 20 o posterior y lo probé contra un servidor local; agregué el proveedor `desconocido` y el caso 22 con esperado manual; hice abortables todas las operaciones de `Red`, cancelé el resolvedor DNS por revisión, agregué los selectores de Cloudflare y Proton, comparé dominios registrables en las redirecciones, tokenicé los mecanismos SPF y mostré nombres legibles de proveedor en la consola.
+- Decisiones: cada dominio de la consola crea su propio `RedNode`; el límite total envuelve la interfaz completa para cortar también redes falsas que ignoren la señal; un MX fallido conserva `recibeCorreo = true` y nunca genera registros destructivos; el CSV mantiene los ids estables de proveedor y solo la presentación usa los nombres legibles. No adelanté trabajo de Fase 2.
+- Probar a mano: ejecutar `npm run chequear -- raon.uy` con red para confirmar HTTP, HTTPS, certificado y que `cf2024-1` detecta DKIM; revisar que los nombres de proveedor sean adecuados para el público; repetir la prueba TLS local con un certificado autofirmado si el equipo tiene `openssl`.

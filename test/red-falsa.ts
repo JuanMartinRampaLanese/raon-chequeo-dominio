@@ -12,6 +12,7 @@ export class RedFalsa implements Red {
   readonly respuestas = new Map<string, Resultado<RespuestaHttpCruda>>();
   readonly certificados = new Map<string, Resultado<Certificado>>();
   readonly conexiones: Array<{ url: string; ip: string }> = [];
+  readonly consultasTxt: string[] = [];
 
   async resolverMx(
     dominio: string,
@@ -20,6 +21,7 @@ export class RedFalsa implements Red {
   }
 
   async resolverTxt(nombre: string): Promise<Resultado<string[]>> {
+    this.consultasTxt.push(nombre);
     return this.txt.get(nombre) ?? { ok: true, valor: [] };
   }
 

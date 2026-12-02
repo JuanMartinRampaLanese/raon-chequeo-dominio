@@ -1,0 +1,30 @@
+{
+  "dominio": "mx-timeout.example",
+  "organizacional": "mx-timeout.example",
+  "mx": {
+    "ok": false,
+    "motivo": "timeout"
+  },
+  "txtRaiz": {
+    "ok": true,
+    "valor": []
+  },
+  "txtIncluidos": {},
+  "dmarc": {
+    "ok": true,
+    "valor": ["v=DMARC1; p=reject"]
+  },
+  "dmarcDe": "_dmarc.mx-timeout.example",
+  "dkim": {
+    "default": {
+      "ok": true,
+      "valor": []
+    }
+  },
+  "web": {
+    "host": null,
+    "https": null,
+    "http": null,
+    "certificado": null
+  }
+}

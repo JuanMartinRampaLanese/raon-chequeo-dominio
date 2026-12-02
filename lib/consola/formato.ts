@@ -1,4 +1,5 @@
 import type { Estado, Informe } from "@/lib/modelo";
+import { nombreProveedor } from "@/lib/textos";
 
 const ICONOS: Record<Estado, string> = {
   bien: "✓ Bien",
@@ -25,7 +26,7 @@ export function formatearInforme(
   const lineas = [
     `RAON — ${informe.dominioMostrado}`,
     `Estado general: ${informe.general}`,
-    `Correo: ${informe.correo.proveedor}`,
+    `Correo: ${nombreProveedor(informe.correo.proveedor)}`,
     "",
   ];
   if (informe.prioridades.length > 0) {

@@ -16,6 +16,7 @@ import type {
   IdControl,
   Informe,
 } from "@/lib/modelo";
+import { getDomain } from "tldts";
 
 export class ErrorInforme extends Error {
   readonly codigo = "no_se_pudo";
@@ -94,7 +95,11 @@ export function armarInforme(
     hallazgos.push(evaluarServidor(datos, ahora));
     if (datos.web.https?.ok) {
       const final = new URL(datos.web.https.valor.urlFinal).hostname;
-      if (final !== datos.web.host)
+      const dominioInicial = getDomain(datos.web.host, {
+        allowPrivateDomains: false,
+      });
+      const dominioFinal = getDomain(final, { allowPrivateDomains: false });
+      if (dominioInicial !== dominioFinal)
         nota = `La web redirige a ${final}; revisamos los encabezados de ese sitio.`;
     }
   }

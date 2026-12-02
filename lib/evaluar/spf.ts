@@ -4,6 +4,30 @@ import { hallazgo } from "./comun";
 
 const REGISTRO_SPF = /^v=spf1(?:\s|$)/iu;
 
+interface MecanismoSpf {
+  calificador: "+" | "-" | "~" | "?";
+  valor: string;
+}
+
+function mecanismos(registro: string): MecanismoSpf[] {
+  return registro
+    .trim()
+    .split(/\s+/u)
+    .slice(1)
+    .map((token) => {
+      const primero = token[0];
+      const tieneCalificador =
+        primero === "+" ||
+        primero === "-" ||
+        primero === "~" ||
+        primero === "?";
+      return {
+        calificador: tieneCalificador ? primero : "+",
+        valor: (tieneCalificador ? token.slice(1) : token).toLowerCase(),
+      };
+    });
+}
+
 function registrosSpf(resultado: Resultado<string[]>): string[] {
   return resultado.ok
     ? resultado.valor.filter((registro) => REGISTRO_SPF.test(registro.trim()))
@@ -117,7 +141,9 @@ export function evaluarSpf(
       { registro: "", final: "", consultas: 0 },
       {
         registroSugerido: sugerido(datos.dominio, proveedor, recibeCorreo),
-        ...(proveedor === "otro" || proveedor === "zoho"
+        ...(proveedor === "otro" ||
+        proveedor === "zoho" ||
+        proveedor === "desconocido"
           ? {
               queHacer:
                 "Pedile a tu proveedor de correo el registro SPF que corresponde publicar.",
@@ -136,6 +162,7 @@ export function evaluarSpf(
 
   const registro = encontrados[0] ?? "";
   const arbol = recorrerArbol(datos, registro);
+  const tokens = mecanismos(registro);
   const base = {
     registro,
     final: registro.trim().split(/\s+/u).at(-1) ?? "",
@@ -143,7 +170,9 @@ export function evaluarSpf(
   };
   if (arbol.fallo)
     return hallazgo("spf", "correo", "sin_datos", "spf.sin_datos", base);
-  if (/(?:^|\s)(?:\+?all)(?:\s|$)/iu.test(registro)) {
+  if (
+    tokens.some((token) => token.valor === "all" && token.calificador === "+")
+  ) {
     return hallazgo("spf", "correo", "riesgo", "spf.permite_todo", base);
   }
   if (arbol.consultas > 10) {
@@ -166,12 +195,19 @@ export function evaluarSpf(
   if (faltaProveedor)
     return hallazgo("spf", "correo", "revisar", "spf.falta_proveedor", base);
   if (
-    /(?:^|\s)\?all(?:\s|$)/iu.test(registro) ||
-    (!/\ball\b/iu.test(registro) && !/\bredirect=/iu.test(registro))
+    tokens.some(
+      (token) => token.valor === "all" && token.calificador === "?",
+    ) ||
+    (!tokens.some((token) => token.valor === "all") &&
+      !tokens.some((token) => token.valor.startsWith("redirect=")))
   ) {
     return hallazgo("spf", "correo", "revisar", "spf.neutral", base);
   }
-  if (/(?:^|\s)[+?~-]?ptr(?::|\s|$)/iu.test(registro)) {
+  if (
+    tokens.some(
+      (token) => token.valor === "ptr" || token.valor.startsWith("ptr:"),
+    )
+  ) {
     return hallazgo("spf", "correo", "revisar", "spf.ptr", base);
   }
   return hallazgo("spf", "correo", "bien", "spf.ok", base);

@@ -7,15 +7,17 @@ export interface CorreoEvaluado {
 }
 
 export function evaluarProveedor(mx: DatosCrudos["mx"]): CorreoEvaluado {
+  if (!mx.ok) {
+    return { proveedor: "desconocido", recibeCorreo: true, mx: [] };
+  }
   if (
-    !mx.ok ||
     mx.valor.length === 0 ||
     mx.valor.some((entrada) => entrada.host === ".")
   ) {
     return {
       proveedor: "ninguno",
       recibeCorreo: false,
-      mx: mx.ok ? mx.valor.map((x) => x.host) : [],
+      mx: mx.valor.map((x) => x.host),
     };
   }
 

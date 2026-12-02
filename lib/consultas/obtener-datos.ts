@@ -1,5 +1,10 @@
 import { evaluarProveedor } from "@/lib/evaluar";
-import type { DatosCrudos, EntradaNormalizada, Resultado } from "@/lib/modelo";
+import type {
+  DatosCrudos,
+  EntradaNormalizada,
+  MotivoFallo,
+  Resultado,
+} from "@/lib/modelo";
 
 import { pedirConRedirecciones } from "./http-seguro";
 import type { Red } from "./red";
@@ -22,6 +27,10 @@ export const SELECTORES_DKIM = [
   "zmail",
   "resend",
   "mandrill",
+  "cf2024-1",
+  "protonmail",
+  "protonmail2",
+  "protonmail3",
 ] as const;
 
 export interface OpcionesConsulta {
@@ -38,12 +47,52 @@ function selectoresOrdenados(
     google: ["google"],
     microsoft: ["selector1", "selector2"],
     zoho: ["zoho", "zmail"],
+    cloudflare: ["cf2024-1"],
   };
   return [
-    ...(extra ? [extra] : []),
     ...(prioritarios[proveedor] ?? []),
+    ...(extra ? [extra] : []),
     ...SELECTORES_DKIM,
   ].filter((selector, indice, todos) => todos.indexOf(selector) === indice);
+}
+
+function consultarConAbort<T>(
+  signal: AbortSignal,
+  consulta: () => Promise<Resultado<T>>,
+): Promise<Resultado<T>> {
+  if (signal.aborted) return Promise.resolve({ ok: false, motivo: "timeout" });
+  return new Promise((resolve) => {
+    let termino = false;
+    const terminar = (resultado: Resultado<T>): void => {
+      if (termino) return;
+      termino = true;
+      signal.removeEventListener("abort", abortar);
+      resolve(resultado);
+    };
+    const abortar = (): void => terminar({ ok: false, motivo: "timeout" });
+    signal.addEventListener("abort", abortar, { once: true });
+    void consulta().then(
+      (resultado) => terminar(resultado),
+      () => terminar({ ok: false, motivo: "error" }),
+    );
+  });
+}
+
+function redAbortable(red: Red, signal: AbortSignal): Red {
+  return {
+    resolverMx: (dominio) =>
+      consultarConAbort(signal, () => red.resolverMx(dominio, signal)),
+    resolverTxt: (nombre) =>
+      consultarConAbort(signal, () => red.resolverTxt(nombre, signal)),
+    resolverNs: (nombre) =>
+      consultarConAbort(signal, () => red.resolverNs(nombre, signal)),
+    resolverIps: (nombre) =>
+      consultarConAbort(signal, () => red.resolverIps(nombre, signal)),
+    solicitar: (url, ip) =>
+      consultarConAbort(signal, () => red.solicitar(url, ip, signal)),
+    obtenerCertificado: (host, ip) =>
+      consultarConAbort(signal, () => red.obtenerCertificado(host, ip, signal)),
+  };
 }
 
 function destinosSpf(registros: string[]): string[] {
@@ -141,14 +190,14 @@ async function hostWeb(
   entrada: EntradaNormalizada,
   red: Red,
   signal: AbortSignal,
-): Promise<{ host: string | null; error: boolean }> {
+): Promise<{ host: string | null; error?: MotivoFallo }> {
   const raiz = await red.resolverIps(entrada.dominio, signal);
-  if (!raiz.ok) return { host: entrada.dominio, error: true };
-  if (raiz.valor.length > 0) return { host: entrada.dominio, error: false };
+  if (!raiz.ok) return { host: entrada.dominio, error: raiz.motivo };
+  if (raiz.valor.length > 0) return { host: entrada.dominio };
   const www = `www.${entrada.dominio}`;
   const alternativo = await red.resolverIps(www, signal);
-  if (!alternativo.ok) return { host: www, error: true };
-  return { host: alternativo.valor.length > 0 ? www : null, error: false };
+  if (!alternativo.ok) return { host: www, error: alternativo.motivo };
+  return { host: alternativo.valor.length > 0 ? www : null };
 }
 
 async function web(
@@ -160,7 +209,7 @@ async function web(
   if (destino.host === null)
     return { host: null, https: null, http: null, certificado: null };
   if (destino.error) {
-    const error = { ok: false, motivo: "error" } as const;
+    const error = { ok: false, motivo: destino.error } as const;
     return {
       host: destino.host,
       https: error,
@@ -194,10 +243,11 @@ export async function obtenerDatos(
   const signal = opciones.signal
     ? AbortSignal.any([opciones.signal, controlador.signal])
     : controlador.signal;
+  const redConAbort = redAbortable(red, signal);
   try {
     const [datosCorreo, datosWeb] = await Promise.all([
-      correo(entrada, red, opciones.selector, signal),
-      web(entrada, red, signal),
+      correo(entrada, redConAbort, opciones.selector, signal),
+      web(entrada, redConAbort, signal),
     ]);
     return {
       dominio: entrada.dominio,

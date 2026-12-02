@@ -1,0 +1,19 @@
+{
+  "general": "riesgo",
+  "prioridades": ["spf", "dkim"],
+  "proveedor": "desconocido",
+  "controles": {
+    "spf": {
+      "estado": "riesgo",
+      "codigo": "spf.ausente"
+    },
+    "dkim": {
+      "estado": "revisar",
+      "codigo": "dkim.no_encontrado"
+    },
+    "dmarc": {
+      "estado": "bien",
+      "codigo": "dmarc.sin_reportes"
+    }
+  }
+}
