@@ -311,10 +311,10 @@ export function InformeVista({
           <div>
             <p className="sobretitulo">Siguiente paso</p>
             <h2>¿Querés que lo dejemos bien?</h2>
-            <p>La revisión completa es gratis.</p>
+            <p>Te ayudamos a arreglar lo que salió.</p>
           </div>
           <a className="boton" href={whatsapp}>
-            Pedir revisión por WhatsApp
+            Escribinos por WhatsApp
           </a>
         </section>
 

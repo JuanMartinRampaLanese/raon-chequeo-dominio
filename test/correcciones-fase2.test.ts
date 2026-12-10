@@ -121,12 +121,12 @@ describe("direcciones públicas", () => {
 
   it("arma el mensaje de WhatsApp con el dominio mostrado y sus tildes", () => {
     const enlace = new URL(
-      enlaceRevisionDominio("ñandú.com.uy", "598 12 345 678"),
+      enlaceRevisionDominio("ñandú.example", "598 12 345 678"),
     );
 
     expect(enlace.pathname).toBe("/59812345678");
     expect(enlace.searchParams.get("text")).toBe(
-      "Hola, hice el chequeo de ñandú.com.uy en la web de RAON y quiero la revisión completa.",
+      "Hola, hice el chequeo de ñandú.example en la web de RAON y quiero ayuda para arreglar lo que salió.",
     );
     expect(enlace.searchParams.get("text")).not.toContain("xn--");
   });

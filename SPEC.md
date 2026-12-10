@@ -11,12 +11,13 @@ Una web donde escribís tu dominio (o tu mail) y en menos de 15 segundos ves, co
 - **Correo:** si alguien puede mandar mails falsos a tu nombre (SPF, DKIM y DMARC) y en qué proveedor está tu correo;
 - **Web:** si usa HTTPS, si el certificado es válido y cuándo vence, si los encabezados de seguridad están puestos y si muestra versiones de software viejas;
 - **Las 3 cosas que arreglaría ya**, con el registro listo para copiar cuando corresponde;
-- un botón para pedir la **revisión completa gratis** por WhatsApp.
+- un botón «Escribinos por WhatsApp» para pedir ayuda con los hallazgos.
 
 Solo usa información pública: lo mismo que consulta cualquier servidor de correo al recibir un mail y lo que ve un navegador al abrir la página de inicio. No escanea puertos, no prueba contraseñas, no guarda nada.
 
 ## 2. Para qué lo usa RAON
 - **Gancho de ventas:** «Escribí tu dominio y mirá». Se usa en reuniones, en la web y en mensajes de prospección (cada informe tiene su enlace: `/d/empresa.com.uy`).
+- **Contacto:** al final del informe, «Te ayudamos a arreglar lo que salió.» invita a conversar con RAON por WhatsApp.
 - **Prospección en lote:** la consola revisa una lista de dominios y genera un CSV para priorizar a quién escribirle.
 - **Base de la vigilancia mensual:** el informe tiene códigos estables por control para que el producto 3 lo corra todos los días y avise solo cuando algo cambia (sección 16).
 - Para quién: estudios contables, inmobiliarias y cualquier pyme con dominio propio. A quien usa Gmail o Hotmail se le explica qué le importa a él (sección 6).
@@ -282,7 +283,7 @@ Mira `server` y `x-powered-by` de la respuesta HTTPS final (o HTTP si no hay HTT
   1. Dominio, fecha y semáforo general con una frase («Hay 2 cosas para arreglar ya»).
   2. **Las 3 cosas que arreglaría ya.**
   3. Secciones Correo (con el proveedor: «Tu correo está en Google Workspace») y Web. Una tarjeta por control: estado con ícono **y texto** (Bien, Revisar, Riesgo, Sin datos), resumen, «Qué hacer» y «Detalle técnico» desplegables (`<details>`), y el registro sugerido con botón «Copiar».
-  4. Recuadro: «¿Querés que lo dejemos bien? La revisión completa es gratis» → WhatsApp (`https://wa.me/${NEXT_PUBLIC_WHATSAPP}?text=…`) con el mensaje «Hola, hice el chequeo de {dominio} en la web de RAON y quiero la revisión completa.»
+  4. Recuadro con el título «¿Querés que lo dejemos bien?», el texto «Te ayudamos a arreglar lo que salió.» y el botón «Escribinos por WhatsApp». El enlace (`https://wa.me/${NEXT_PUBLIC_WHATSAPP}?text=…`) precarga «Hola, hice el chequeo de {dominio} en la web de RAON y quiero ayuda para arreglar lo que salió.», usando `dominioMostrado`.
   5. «Imprimir o guardar en PDF» (`window.print()`) y «Revisar otro dominio».
   6. Campo opcional «¿Conocés tu selector DKIM?» que vuelve a revisar con `?selector=`.
   - Encabezados de la página: `X-Robots-Tag: noindex`, `Cache-Control: no-store`.
@@ -511,3 +512,8 @@ En español, con este orden:
 - Hecho: implementé y probé `compararInformes` y la autorización opcional de la API para vigilancia. Documenté el contrato, los códigos y el ejemplo de n8n. Completé el README de portfolio con los dos diagramas Mermaid.
 - Decisiones: comparo controles por ID y devuelvo un solo cambio por control. Los cambios de estado tienen prioridad. La aparición o desaparición de un control usa `null` y se informa como `cambio`. Ignoro las transiciones con `sin_datos`. La API compara resúmenes SHA-256 de longitud fija con `timingSafeEqual`. Una credencial ausente o incorrecta usa la cuota pública. La clave válida conserva el límite de concurrencia, la caché y el tiempo máximo. La demo, la captura y los enlaces de contacto quedan como marcadores de publicación.
 - Probar a mano: en una preview privada, cargá una clave de prueba en el servidor y en la credencial de n8n. Ejecutá el nodo con un dominio propio y verificá que el Bearer válido siga funcionando con la cuota pública agotada. Probá una clave incorrecta y confirmá el `429` con `Retry-After`. Revisá en GitHub el badge y los diagramas. Completá los marcadores de publicación y revisá los textos con una persona antes de publicar.
+
+### Contacto desde el informe — 2026-12-10
+- Actualicé el recuadro del informe y el mensaje precargado para invitar a pedir ayuda con los hallazgos. Ajusté las secciones 1, 2 y 11 y la prueba del mensaje.
+- La herramienta conserva el «Chequeo gratuito» y la orientación para casillas gratuitas. El mensaje de contacto sigue usando `dominioMostrado`.
+- Para probar a mano, abrí `/ejemplo` y comprobá el recuadro y el texto que precarga WhatsApp.

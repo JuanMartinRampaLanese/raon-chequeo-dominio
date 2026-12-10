@@ -20,7 +20,7 @@ export function enlaceRevisionDominio(
   telefono?: string,
 ): string {
   return enlaceWhatsapp(
-    `Hola, hice el chequeo de ${dominioMostrado} en la web de RAON y quiero la revisión completa.`,
+    `Hola, hice el chequeo de ${dominioMostrado} en la web de RAON y quiero ayuda para arreglar lo que salió.`,
     telefono,
   );
 }
